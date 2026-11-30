@@ -131,8 +131,6 @@ your desktop.
 
 2.  Double-click the **Team-<span style="color:red">xx</span> iLO** shortcut on your desktop, where <span style="color:red">xx</span> is your team number:
 
-    > **Note**: **DO NOT USE IE or EDGE.**
-
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image8.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image8.png){: data-lightbox="gallery"}{:class="img-700"}
 
 
@@ -227,9 +225,11 @@ This concludes this section of the lab.
 
 9.  **Logout** and then **log back in** with your newly created user.
 
-10. Take Note – You have just created a fully privileged Administrator
-    account with a very simple password. You will circle back on this in
-    a later part of the Lab.
+      > 💡 **Note**
+      >
+      >{: .small-space}
+      >
+      > You have just created a fully privileged Administrator account with a very simple password. You will circle back on this in a later part of the Lab.
 
 11. Return to the **User Management** section in iLO Settings and Click
     on **Directory Groups**.
@@ -472,7 +472,10 @@ Where MFA is enforced depends on how users sign in:
 
 - **Users with an HPE account (no SSO)**: MFA is managed in HPE GreenLake. A **Workspace Administrator** can require MFA for all users of the workspace from **Manage Workspace**, and users can also enable it for their own account in their HPE account details. Supported methods include Okta Verify, Google Authenticator, and a security key or biometric authenticator.
 
-> **Note**: The SSO accounts used in this lab have MFA disabled by policy, so you can sign in with a password only.
+     > 💡 **Note**
+     >
+     >{: .small-space}
+     >The SSO accounts used in this lab have MFA disabled by policy, so you can sign in with a password only.
 
 In practice, combining SAML/OIDC SSO with MFA enforced by the identity provider is the best-practice approach for organizations that want stronger security with simpler access management. The detailed configuration is beyond the scope of this lab. To learn more, see:
 
@@ -815,8 +818,11 @@ monitor and manage security settings proactively.
     demonstrating features in HPE iLO7 and COM.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image79a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image79a.png){: data-lightbox="gallery"}
->
-> **Note**: This task can be easily automated using the **Enable-HPECOMIloIgnoreRiskSetting**/**Disable-HPECOMIloIgnoreRiskSetting** cmdlets from the [**HPECOMCmdlets**](https://www.powershellgallery.com/packages/HPECOMCmdlets/1.0.11) PowerShell module.
+
+      > 💡 **Note**
+      >
+      >{: .small-space}
+      >This task can be easily automated using the **Enable-HPECOMIloIgnoreRiskSetting**/**Disable-HPECOMIloIgnoreRiskSetting** cmdlets from the [**HPECOMCmdlets**](https://www.powershellgallery.com/packages/HPECOMCmdlets) PowerShell module.
 
 9.  Back at the COM screen, if you click again on **Details** then **Configure iLO ignore risk setting**, you see that now we have an error that is
     being ignored.
@@ -878,8 +884,11 @@ monitor and manage security settings proactively.
     be pushed to your server to reduce the overall security risk:
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image86.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image86.png){: data-lightbox="gallery"}
->
-> **Note**: Some iLO security settings might require a server reboot to take effect.
+
+      > 💡 **Note**
+      >
+      >{: .small-space}
+      > Some iLO security settings might require a server reboot to take effect.
 
 23. Click the **X** to close this popup.
 
@@ -1175,11 +1184,11 @@ Certificate](https://support.hpe.com/hpesc/public/docDisplay?docId=sd00002007en_
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image108a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image108a.png){: data-lightbox="gallery"}
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image108.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image108.png){: data-lightbox="gallery"}
->
-> **Note**: For the setup to work end-to-end, the CA certificate must be
-> added to the trusted root certificates of all client machines that
-> connect to the HPE iLO7. In our lab environment, this process is
-> automatically handled by our lab domain policy.
+
+      > 💡 **Note**
+      >
+      >{: .small-space}
+      > For the setup to work end-to-end, the CA certificate must be added to the trusted root certificates of all client machines that connect to the HPE iLO7. In our lab environment, this process is automatically handled by our lab domain policy.
 
 11. If you get a **Failed** status, you can check the HPE iLO7 Security
     logs under **Dashboard** / **Security Log**. This is where ACME
@@ -1213,9 +1222,17 @@ Certificate](https://support.hpe.com/hpesc/public/docDisplay?docId=sd00002007en_
     the **iLO Security Status**.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image114.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image114.png){: data-lightbox="gallery"}
->
-> **Note**: This process can also be automated using PowerShell with this
-> [script](https://github.com/jullienl/HPE-Synergy-OneView-demos/blob/master/Powershell/iLO/Enable%20iLO%20NDES%20automatic%20certificate%20enrollment.ps1).
+
+      > 💡 **Note**
+      >
+      >{: .small-space}
+      > This process can also be automated using PowerShell with these scripts:
+      > - With HPE Compute Ops Management (iLO single sign-on, no iLO credentials needed):
+      >   - [Enable iLO ACME automatic certificate enrollment on servers managed by Compute Ops Management (iLO 7)](https://github.com/jullienl/HPE-Compute-Ops-Management/blob/main/PowerShell/iLO/Enable-iLOACMECertificateEnrollment.ps1)
+      >   - [Enable iLO NDES/SCEP automatic certificate enrollment on servers managed by Compute Ops Management (iLO 5, iLO 6 and iLO 7)](https://github.com/jullienl/HPE-Compute-Ops-Management/blob/main/PowerShell/iLO/Enable-iLONDESCertificateEnrollment.ps1)
+      > - With HPE OneView:
+      >   - [Generate an iLO CA-Signed SSL certificate on all servers managed by OneView using a self-signed or soon-to-expire signed certificate](https://github.com/jullienl/HPE-Synergy-OneView-demos/blob/master/Powershell/iLO/Generate%20an%20iLO%20CA-Signed%20SSL%20certificate%20on%20all%20servers%20using%20a%20self-signed%20or%20soon-to-expire%20signed%20certificate.ps1)
+      >   - [Enable iLO NDES automatic certificate enrollment with OneView](https://github.com/jullienl/HPE-Synergy-OneView-demos/blob/master/Powershell/iLO/Enable%20iLO%20NDES%20automatic%20certificate%20enrollment.ps1)
 
 This concludes this section of the lab.
 
