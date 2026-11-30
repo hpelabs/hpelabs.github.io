@@ -148,8 +148,9 @@ your desktop.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image10.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image10.png){: data-lightbox="gallery"}{:class="img-500"}
 
-5.  Now enter **Administrator** and the **factory password from
-    Station-Info.txt**, into the Local login name and Password fields.
+5.  Now enter **Administrator** and the **factory password from Station-Info.txt**:
+
+      [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image10a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image10a.png){: data-lightbox="gallery"}{:class="img-500"}
 
 6.  Click **Log In**.
 
