@@ -800,8 +800,7 @@ monitor and manage security settings proactively.
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image76.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image76.png){: data-lightbox="gallery"}
 
 5.  Switch between browser tabs to return to Compute Ops Management.
-    From your Server page in Compute Ops Management, the iLO
-    security status shows At risk. Click on the **Details** link.
+    From your Server page in Compute Ops Management, select the **Security** tab, the **iLO security status** shows **At risk**. Click on the **Details** link.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image157a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image157a.png){: data-lightbox="gallery"}
 
@@ -814,7 +813,7 @@ monitor and manage security settings proactively.
 
 7.  **Cancel** out of the iLO security status screen.
 
-8.  Return to the HPE iLO7 **Security dashboard** screen**.** Select the option for **Secure Boot** and toggle on the ability to **Ignore Risk**. This is not a best practice for the "real world", but you are
+8.  Return to the HPE iLO7 **Security dashboard** screen. Select the option for **Secure Boot** and toggle on the ability to **Ignore Risk**. This is not a best practice for the "real world", but you are
     demonstrating features in HPE iLO7 and COM.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image79a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image79a.png){: data-lightbox="gallery"}
