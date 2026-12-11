@@ -1130,6 +1130,8 @@ First send the incident with no enricher, to see what the pipeline delivers on i
    $RelayUrl = (Select-String -Path .\bruno.env -Pattern '^RELAY_URL=(.*)$').Matches[0].Groups[1].Value.Trim()
    $Secret   = (Get-Content .\secrets\com-shared-secret.txt -Raw).Trim()
    $Serial   = $DeviceId.Split('+')[1]
+   $Team     = [int]($env:USERNAME -replace '^.*-T', '')
+   $IloAddr  = "10.18.22.20:{0}" -f (8100 + $Team)
    $Headers  = @{
        "x-shim-secret"                 = $Secret
        "x-compute-ops-mgmt-event-type" = "compute-ops-mgmt.server.updated"
@@ -1149,7 +1151,7 @@ First send the incident with no enricher, to see what the pipeline delivers on i
                model        = "ProLiant DL325 Gen12"
                health       = $Health
                powerState   = "ON"
-               bmc          = @{ ip = "10.18.22.20:8004" }
+               bmc          = @{ ip = $IloAddr }
            }
            tags = @{}
        } | ConvertTo-Json -Depth 6
@@ -1162,7 +1164,7 @@ First send the incident with no enricher, to see what the pipeline delivers on i
    }
    ```
 
-   This simplified payload includes the key fields needed for this exercise. Setting `hardware.health.summary` to `CRITICAL` causes the Shim's health monitor to raise an incident. The hardware fields identify the server, while `hardware.bmc.ip` points to the simulated iLO from which the Shim collects diagnostic evidence when the `ilo_ai` enricher is enabled.
+   This simplified payload includes the key fields needed for this exercise. Setting `hardware.health.summary` to `CRITICAL` causes the Shim's health monitor to raise an incident. The hardware fields identify the server, while `hardware.bmc.ip` points to your team's simulated iLO, on port `81NN` where `NN` is your team number, from which the Shim collects diagnostic evidence when the `ilo_ai` enricher is enabled.
 
 8. Send the simulated incident to your Relay. Copy and paste the whole block then press **Enter**:
 
