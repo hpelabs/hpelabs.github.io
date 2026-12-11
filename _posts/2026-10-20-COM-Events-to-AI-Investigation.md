@@ -117,7 +117,7 @@ The lab uses only the COM path of the Relay, `/com/webhook`. The GreenLake path,
 
 # Lab information
 
-This lab has 25 stations, one per team. Each station has its own HPE GreenLake workspace and its own HPE DL-series server, already onboarded into Compute Ops Management. You work in a virtual machine that provides all the software the lab needs.
+This lab has 25 stations, one per team. Each station has its own HPE GreenLake workspace and its own HPE DL-series server, already onboarded into Compute Ops Management. Each team also has its own Relay, and all team Relays are hosted in Azure. You work in a virtual machine that provides all the software the lab needs.
 
 Your lab proctor will give you a login sheet with your team assignment: your station number and the login details for your station. Keep it with you during the lab, and return it to your proctor when you finish.
 
@@ -340,7 +340,7 @@ Before you can call the COM API, you must authenticate. API calls carry an acces
 
 3. Enter a name for the API client, for example `COM-HOL`.
 
-4. For **Service**, select **GreenLake Cloud Platform**.
+4. For **Service**, select **GreenLake platform and most services**.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-7.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-7.png){: data-lightbox="gallery"}{:class="img-500"}
 
@@ -446,8 +446,8 @@ The **COM Webhooks HOL** collection is already loaded in Bruno and contains the 
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-18a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-18a.png){: data-lightbox="gallery"}{:class="img-600"}
 
-    - **Relay**: the public HTTPS endpoint. It answers the COM verification handshake, checks the `x-shim-secret` header, and puts each valid event on a durable cloud queue.
-    - **Shim**: runs on your lab VM, and you start it in Task 2. It pulls events from the queue, then normalizes, de-duplicates, and delivers them to your targets.
+    - **CLoud Relay**: the public HTTPS endpoint. It answers the COM verification handshake, checks the `x-shim-secret` header, and puts each valid event on a durable cloud queue.
+    - **On-prem Shim**: runs on your lab VM, and you start it in Task 2. It pulls events from the queue, then normalizes, de-duplicates, and delivers them to your targets.
 
     The Shim only makes outbound connections, so no inbound port is opened into your network. The Relay URL for your station is already set in the Bruno environment, so you do not need to change it.
 
@@ -559,7 +559,11 @@ Your lab account can read only your own queue and Relay, so you can follow your 
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-22a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-22a.png){: data-lightbox="gallery"}{:class="img-800"}
 
-3. Complete the sign-in in the browser window with the username and password from your login sheet. When asked, use the **Work or school account** option:
+3. Complete the sign-in in the browser window with the same username and password you used for GreenLake:
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0f.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0f.png){: data-lightbox="gallery"}{:class="img-800"}
+
+4. When asked, use the **Work or school account** option:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-23.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-23.png){: data-lightbox="gallery"}{:class="img-400"}
 
@@ -1111,15 +1115,15 @@ First send the incident with no enricher, to see what the pipeline delivers on i
 
 4. The Shim logs which targets it uses. `ENRICHERS` is not set, so the Shim adds nothing before delivery, exactly as in Task 2.
 
-5. In **Station Info**, copy the `$DeviceId` line from the **Server for the AI steps** block. It is the identity of your own server in COM: its part number and its serial number.
+5. In **Station Info**, copy the block commands from the **Server for the AI steps** section:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-52.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-52.png){: data-lightbox="gallery"}{:class="img-900"}
 
-6. Open the second PowerShell tab and paste the line into this tab:
+6. Open the other PowerShell tab and paste the commands into this tab:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53.png){: data-lightbox="gallery"}{:class="img-600"}
 
-7. Create a realistic simulated storage incident using your server's identity and the predefined fault details. Copy and paste the entire block into the second PowerShell tab, then press **Enter**:
+7. Create a realistic simulated storage incident using your server's identity and the predefined fault details. Copy and paste the entire block into the same PowerShell tab, then press **Enter**:
 
    ```powershell
    cd $env:USERPROFILE\hol
