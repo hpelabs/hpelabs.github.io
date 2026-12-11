@@ -334,7 +334,7 @@ Before you can call the COM API, you must authenticate. API calls carry an acces
 
 1. On the HPE GreenLake homepage, click on the global navigation menu **≡** > **IAM and administration** > **API access**.
 
-    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-5.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-5.png){: data-lightbox="gallery"}{:class="img-900"}
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-5.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-5.png){: data-lightbox="gallery"}{:class="img-600"}
 
 2. Select **Create personal API client**.
 
@@ -569,15 +569,17 @@ Your lab account can read only your own queue and Relay, so you can follow your 
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-23.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-23.png){: data-lightbox="gallery"}{:class="img-400"}
 
-4. At the **Sign in to all apps and websites on this device?** message, click **No, this app only**: 
+5. At the **Sign in to all apps and websites on this device?** message, click **No, this app only**:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-24.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-24.png){: data-lightbox="gallery"}{:class="img-400"}
 
-5. Back in the **Terminal**, press **Enter** at the **Select a subscription and tenant** dialogue:
+6. Go back to the **Terminal** and click inside it. After the sign-in, `az login` lists the Azure subscriptions your lab account can use, then waits at the line `Select a subscription and tenant (Type a number or Enter for no changes):`. You have only one subscription, marked with `*`, and it is already selected. Do not type anything, just press **Enter** to keep it:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25.png){: data-lightbox="gallery"}{:class="img-700"}
 
-6. In **Station Info**, find the **Azure CLI variables** block and copy it: 
+    The command does not finish until you press **Enter**, so if the terminal looks stuck after the sign-in, it is waiting at this line. Once you press **Enter**, the prompt `PS C:\Users\...\hol>` comes back and you are signed in to Azure.
+
+7. In **Station Info**, find the **Azure CLI variables** block and copy it:
     
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25a.png){: data-lightbox="gallery"}{:class="img-700"}
 
@@ -585,11 +587,11 @@ Your lab account can read only your own queue and Relay, so you can follow your 
     
    The variables exist only in the terminal where you set them, so keep using the same terminal until the end of this task.
        
-7. Paste the block into the terminal to set the variables: 
+8. Paste the block into the terminal to set the variables:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-26.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-26.png){: data-lightbox="gallery"}{:class="img-600"}
 
-8. Check that the Relay is running. It is a container in Azure Container Apps, and this command lists its running replicas:
+9. Check that the Relay is running. It is a container in Azure Container Apps, and this command lists its running replicas:
 
    ```powershell
    az containerapp replica list --resource-group $ResourceGroup --name $Relay --query "[].{replica:name, state:properties.runningState}" -o table
@@ -597,7 +599,7 @@ Your lab account can read only your own queue and Relay, so you can follow your 
 
    You should see at least one replica in the `Running` state. The Relay is kept running for the whole lab: COM does not retry, so an event sent while the Relay is down would be lost.
 
-9. Look at your Relay log:
+10. Look at your Relay log:
 
    ```powershell
    az containerapp logs show --resource-group $ResourceGroup --name $Relay --tail 30
@@ -614,14 +616,14 @@ Your lab account can read only your own queue and Relay, so you can follow your 
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-27.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-27.png){: data-lightbox="gallery"}{:class="img-900"}
 
-10. Get the public address of your Relay:
+11. Get the public address of your Relay:
     
     ```powershell
     $FQDN = az containerapp show --resource-group $ResourceGroup --name $Relay --query properties.configuration.ingress.fqdn -o tsv
     $FQDN        # Display the Relay URL
     ```
 
-11. Check the health of the Relay. It exposes two endpoints that need no secret:
+12. Check the health of the Relay. It exposes two endpoints that need no secret:
 
     - `/healthz` is the **liveness** check. It answers `ok` when the Relay process is running.
     - `/readyz` is the **readiness** check. It answers `ready` only when the Relay can also reach the queue. Otherwise it returns `503`, which means events cannot be queued.
@@ -635,7 +637,7 @@ Your lab account can read only your own queue and Relay, so you can follow your 
  
     A monitoring tool can poll these two URLs in the same way to alert you when the Relay stops accepting events.
 
-12. See how the Relay was started. It is a container image published on [GitHub Container Registry](https://github.com/jullienl/HPE-COM-Event-Integrations/pkgs/container/com-event-relay), run as an Azure Container App with a public HTTPS address. This command shows its main settings:
+13. See how the Relay was started. It is a container image published on [GitHub Container Registry](https://github.com/jullienl/HPE-COM-Event-Integrations/pkgs/container/com-event-relay), run as an Azure Container App with a public HTTPS address. This command shows its main settings:
 
     ```powershell
     az containerapp show --resource-group $ResourceGroup --name $Relay --query "{image:properties.template.containers[0].image, url:properties.configuration.ingress.fqdn, port:properties.configuration.ingress.targetPort, minReplicas:properties.template.scale.minReplicas, env:properties.template.containers[0].env[].{name:name, value:value, secretRef:secretRef}}"
@@ -650,7 +652,7 @@ Your lab account can read only your own queue and Relay, so you can follow your 
 
     The deployment script in the [Azure runbook](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-relay/docs/Deploy-End-to-End-to-Azure.md) creates the queue, its keys and this container with a handful of `az` commands.
 
-13. Look at your queue. The first command shows how many events are waiting and the rules the queue applies:
+14. Look at your queue. The first command shows how many events are waiting and the rules the queue applies:
 
     ```powershell
     az servicebus queue show --resource-group $ResourceGroup --namespace-name $Namespace --name $Queue --query "{active:countDetails.activeMessageCount, deadLetter:countDetails.deadLetterMessageCount, lockDuration:lockDuration, maxDeliveryCount:maxDeliveryCount, timeToLive:defaultMessageTimeToLive}"
@@ -692,7 +694,7 @@ ChatOps is the most common destination for events, and Slack is the usual choice
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-28a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-28a.png){: data-lightbox="gallery"}{:class="img-9000"}
 
-2. Go to your station folder, and check that the setup completed:
+2. In the new tab, go to your station folder and check that the lab setup is complete. Copy and paste the following commands, then press **Enter**:
 
    ```powershell
    cd $env:USERPROFILE\hol
@@ -702,7 +704,7 @@ ChatOps is the most common destination for events, and Slack is the usual choice
 
    `docker version` must show a `Server` section, and the last line of `logon.log` must be `ready`. This means the Docker engine is running and the Shim image is downloaded.
 
-2. Look at the Shim settings prepared for your station:
+3. Look at the Shim settings prepared for your station:
 
    ```powershell
    Get-Content .\shim-1-mattermost.env
@@ -710,7 +712,7 @@ ChatOps is the most common destination for events, and Slack is the usual choice
 
    The file holds the minimum for this step: the queue to read and the Mattermost target. Your folder has one settings file per step of the lab, and each one adds to the previous one. Sensitive values are not in these files. Each one is a `..._FILE` setting that points to a file in the `secrets` folder, which Docker mounts into the container as read-only files. This keeps the secrets out of the container environment.
 
-3. Start the Shim with a single target, Mattermost:
+4. Start the Shim with a single target, Mattermost:
 
    ```powershell
    cd $env:USERPROFILE\hol
@@ -752,19 +754,19 @@ ChatOps is the most common destination for events, and Slack is the usual choice
     
    > **Note**: Chat adapters such as Slack, Mattermost and Teams only post, so they show a `Resolved` message for every enabled condition that is healthy in a snapshot. Enable only the conditions you want alerts on.
 
-4. The Shim logs that it started and which targets it uses:
+5. The Shim logs that it started and which targets it uses:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-29.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-29.png){: data-lightbox="gallery"}{:class="img-900"}
 
-5. Leave the **Windows Terminal** open so that you can follow the Shim logs, then open Mattermost from the desktop:
+6. Leave the **Windows Terminal** open so that you can follow the Shim logs, then open Mattermost from the desktop:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-30.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-30.png){: data-lightbox="gallery"}{:class="img-600"}
 
-6. Sign in with your Mattermost username and password from the **Station Info**:
+7. Sign in with your Mattermost username and password from the **Station Info**:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-31.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-31.png){: data-lightbox="gallery"}{:class="img-700"}
 
-7. Open your channel, `COM-Events-team-NN`. It is private to your team and has no messages yet. The Shim posts your notifications there.
+8. Open your channel, `COM-Events-team-NN`. It is private to your team and has no messages yet. The Shim posts your notifications there.
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-32.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-32.png){: data-lightbox="gallery"}{:class="img-700"}
 
@@ -861,7 +863,7 @@ The GitHub settings, the repository and the access token file, are in a second s
 
    No event reaches your Shim. The webhook you created only matches a server going from `ON` to `OFF`, so a power on does not match its filter.
 
-2. Stop the Shim with **Ctrl**+**C**. Because of `--rm`, the container is removed and its de-duplication memory is lost.
+2. Go to the **second tab** of the **Windows Terminal**, the one where you ran `docker run` and where the Shim logs are scrolling. Click inside it, then press **Ctrl**+**C** to stop the Shim. The tab returns to the `PS C:\Users\...\hol>` prompt. Because of `--rm`, the container is removed and its de-duplication memory is lost.
 
 3. See what the new settings file adds to the first one. Only the GitHub settings are new:
 
@@ -897,6 +899,8 @@ The GitHub settings, the repository and the access token file, are in a second s
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41.png){: data-lightbox="gallery"}{:class="img-1000"}
 
 8. You do not need a GitHub account to read the issues. All teams share this repository, so use the serial number of your server, which you can find in COM, to identify your issue `Server <name> is powered OFF`, and open it. 
+
+   > **Important**: **This GitHub repository is shared by all 25 teams.** The list shows the issues of every team, so most of the issues you see are not yours. Other teams open, update and close their own issues during the lab, so do not use the list order, the newest issue, or the open/closed state to find yours. Always identify your issue by the serial number of your server, shown in the **Serial** line of the issue and in its `com:server:<serial>:...` label. To show only your issues, type your serial number in the search box of the issue list.
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-42.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-42.png){: data-lightbox="gallery"}{:class="img-900"}
 
@@ -1081,7 +1085,7 @@ The Shim then sends the event and this evidence to the AI Gateway, which asks th
 
 First send the incident with no enricher, to see what the pipeline delivers on its own. This baseline is what you compare the next runs with.
 
-1. In the Shim window, stop the Shim with **Ctrl**+**C**.
+1. In the Shim tab, the second tab of the **Windows Terminal** where the Shim logs are scrolling, stop the Shim with **Ctrl**+**C**.
 
 2. See what the third settings file adds to the second one:
 
@@ -1202,7 +1206,7 @@ First send the incident with no enricher, to see what the pipeline delivers on i
 
 Now restart the Shim with the `ilo_ai` enricher and send the same incident again.
 
-1. Stop the Shim with **Ctrl**+**C** and start it again. Only one thing changes, the new `ENRICHERS` line:
+1. In the Shim tab, the second tab of the **Windows Terminal** where the Shim logs are scrolling, stop the Shim with **Ctrl**+**C** and start it again. Only one thing changes, the new `ENRICHERS` line:
 
    ```powershell
    cd $env:USERPROFILE\hol
@@ -1241,7 +1245,7 @@ Now restart the Shim with the `ilo_ai` enricher and send the same incident again
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-55.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-55.png){: data-lightbox="gallery"}{:class="img-800"}
 
-5. Open the GitHub issues of the lab repository, as you did in Task 2, and find your issue with the serial number of your server. The issue holds the same report. 
+5. Open the GitHub issues of the lab repository, as you did in Task 2, and find your issue with the serial number of your server. The issue holds the same report. Remember that all teams share this repository: an issue with an AI report is not necessarily yours, so check the serial number before you read it.
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-56.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-56.png){: data-lightbox="gallery"}{:class="img-900"}
 
@@ -1274,9 +1278,9 @@ The iLO evidence tells the AI what the hardware reports. HPE Customer Advisories
 
 This requires access to the COM API, so the Shim uses the personal API client that you created in Task 1.
 
-1. In the Shim window, stop the Shim with **Ctrl**+**C**.
+1. In the Shim tab, the second tab of the **Windows Terminal** where the Shim logs are scrolling, stop the Shim with **Ctrl**+**C**.
 
-2. Give the Shim access to the COM API. Run this block in the Shim window and paste your Client ID and your Client Secret from your Notepad file when asked:
+2. Give the Shim access to the COM API. In the same Shim tab, paste this block:
 
    ```powershell
    cd $env:USERPROFILE\hol
@@ -1284,6 +1288,12 @@ This requires access to the COM API, so the Shim uses the personal API client th
    $ClientSecret = Read-Host "Paste your Client Secret"
    [IO.File]::WriteAllText("$($PWD.Path)\secrets\com-client-secret.txt", $ClientSecret.Trim())
    ```
+
+   The block asks you for two values, one after the other. Take them from the Notepad file where you saved them in Task 1:
+
+   1. At `Paste your Client ID`, paste your Client ID and press **Enter**.
+   2. At `Paste your Client Secret`, paste your Client Secret and press **Enter**.
+   3. The last line of the block is now displayed at the prompt but has not run yet. Press **Enter** one more time to save the Client Secret. The prompt `PS C:\Users\...\hol>` comes back with no message, which means the secret was saved.
 
    The Client Secret goes into a file of the `secrets` folder, like the other secrets of this lab, so it stays out of the container environment. The Client ID is not secret and is passed in the command.
 
@@ -1353,7 +1363,7 @@ This requires access to the COM API, so the Shim uses the personal API client th
 
    Mattermost shows a `Resolved` message and the GitHub issue is closed. The advisory lookup and the AI call only happen for a problem, never for a recovery.
 
-**This is the end of the lab.** You can stop the Shim with **Ctrl**+**C**. Return your login sheet to your proctor, and continue with the summary below.
+**This is the end of the lab.** You can stop the Shim with **Ctrl**+**C** in the Shim tab, the second tab of the **Windows Terminal**. Return your login sheet to your proctor, and continue with the summary below.
 
 [↑ Back to Top](#)
 
