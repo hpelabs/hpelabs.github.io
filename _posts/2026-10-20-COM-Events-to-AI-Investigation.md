@@ -4,7 +4,7 @@ title: "From HPE COM Events to AIOps: AI-Assisted Incident Investigation and Rem
 image: /assets/images/HOLs/COM-Events/banner.jpg 
 post_end_promo: <i><b>Continue your journey with more HPE Compute Technical Enablement Hands-on Labs for infrastructure, security, technologies, and solutions.</b></i>
 excerpt: Build an event-driven AIOps pipeline that connects HPE Compute Ops Management webhooks to reliable notifications and simulated ITSM tickets. Then use an AI agent powered by an LLM to investigate a simulated incident with iLO Redfish evidence and HPE Customer Advisories, and suggest a likely root cause and fix.
-last_modified_at: 2026-10-20
+last_modified_at: 2026-12-11
 tags: 
   - greenlake
   - com 
@@ -23,6 +23,7 @@ Hands-on Lab Guide
 
 This lab takes you through a Compute Ops Management (COM) event from webhook registration to delivery. You will first observe a real server power event, then use simulated events to explore AIOps: an AI agent powered by a large language model (LLM) analyzes the incident with Redfish evidence and HPE Customer Advisories, and suggests a likely root cause and fix.
 
+> **Note**: The HPE COM Event Integrations project now also receives **HPE GreenLake platform** webhook events, such as audit logs and expiring subscriptions. This lab covers **Compute Ops Management events only**. See [Two event sources, one pipeline](#two-event-sources-one-pipeline) for what GreenLake support adds.
 
 [↑ Back to Top](#)
 
@@ -46,7 +47,21 @@ Throughout this lab, you’ll learn:
 
 # About HPE COM Event Integrations
 
-This lab is built on [HPE COM Event Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations), an open-source project that routes HPE Compute Ops Management (COM) webhook events to ITSM, SIEM, monitoring, and ChatOps targets, with durable delivery, optional AI enrichment, and no inbound port into your network.
+This lab is built on [HPE COM Event Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations), an open-source project that routes HPE Compute Ops Management (COM) and HPE GreenLake platform webhook events to ITSM, SIEM, monitoring, and ChatOps targets, with durable delivery, optional AI enrichment, and no inbound port into your network.
+
+[↑ Back to Top](#)
+
+## Two event sources, one pipeline
+
+The project receives events from two sources. Each source has its own webhook path and its own authentication contract, and both feed the same normalization, de-duplication, and delivery pipeline.
+
+| Source | Examples | Webhook path | Authentication |
+|---|---|---|---|
+| **HPE Compute Ops Management** | Server health, power, connection and subscription changes, COM alerts | `/com/webhook` | Shared-secret header |
+| **HPE GreenLake platform** | Audit logs, expiring subscriptions, and other GreenLake CloudEvents | `/glp/webhook` | HMAC signature |
+{: .col1-30}
+
+> **Note**: **This lab covers COM events only.** You create a COM webhook, and every event you follow comes from COM. You do not register a GreenLake webhook. The rest of this guide explains the pipeline with COM, but the Relay, the queue, the Shim, the de-duplication, and the targets work the same way for GreenLake events. To receive GreenLake events in your own environment, see [Register a webhook in HPE GreenLake](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-relay/README.md#register-a-webhook-in-hpe-greenlake). The AI analysis of Task 3 applies to COM events only. GreenLake events are informational and carry no server to diagnose, so they are always delivered without analysis.
 
 [↑ Back to Top](#)
 
@@ -56,8 +71,8 @@ COM can send events to an HTTPS endpoint through webhooks. In theory a target th
 
 | Need | What the project provides |
 |---|---|
-| Compatibility | The COM verification handshake and shared-secret authentication, which most targets do not support. |
-| Payload transformation | Every COM event becomes a neutral `CanonicalEvent`, and one adapter per target maps it to the API that target expects. |
+| Compatibility | The COM verification handshake and shared-secret authentication, and the GreenLake verification challenge and HMAC signature, which most targets do not support. |
+| Payload transformation | Every COM or GreenLake event becomes a neutral `CanonicalEvent`, and one adapter per target maps it to the API that target expects. |
 | Reliability | A durable queue, retry, and safe handling of target outages. |
 | Event lifecycle | A stable `correlation_key` that ties a problem to its recovery, so the ticket opened by the raise can be closed by the clear. |
 | Fan-out | One COM event delivered to several targets, each with its own de-duplication. |
@@ -93,6 +108,8 @@ See [Choose a deployment model](#choose-a-deployment-model) at the end of this g
 | Task 1 | The COM webhook contract: verification handshake, shared-secret header, and the raise filter. |
 | Task 2 | The Relay, the queue, the Shim, the Mattermost and GitHub adapters, de-duplication, and raise/clear correlation. |
 | Task 3 | The `ilo_ai` and `hpe_advisories` enrichers, and the AI Gateway. |
+
+The lab uses only the COM path of the Relay, `/com/webhook`. The GreenLake path, `/glp/webhook`, is not used.
 
 > **Note**: This project is not an officially supported HPE product. As with the HPECOMCmdlets and HPE OneView PowerShell libraries, anyone, including customers, can [open an issue on GitHub](https://github.com/jullienl/HPE-COM-Event-Integrations/issues), and it will be investigated and addressed, usually within a few days.
 
@@ -993,6 +1010,8 @@ The Shim can run optional **enrichers** before it delivers an event. An enricher
 
 [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-52a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-52a.png){: data-lightbox="gallery"}{:class="img-1000"}
 
+> **Note**: The enrichers apply to COM server and alert events only. HPE GreenLake events, such as audit logs and expiring subscriptions, are informational and carry no server to diagnose, so the enrichers skip them and they are always delivered without analysis. This task uses COM events only.
+
 The AI analysis returns a structured report: a summary, the evidence it relied on, the likely root cause, a confidence level, and recommended actions. It separates what was observed from what is only a hypothesis, and it does not present an unverified conclusion as a certain cause. The project documentation describes this feature in the section [AI-assisted incident investigation and remediation](https://github.com/jullienl/HPE-COM-Event-Integrations#ai-assisted-incident-investigation-and-remediation).
 
 [↑ Back to Top](#)
@@ -1356,6 +1375,7 @@ What you built in this lab is a working reference, not a toy. [HPE COM Event Int
 
 ## Why customers and partners care
 
+- **It covers COM and HPE GreenLake events.** The same Relay and Shim also receive HPE GreenLake platform webhooks, such as audit logs and expiring subscriptions, on a separate path with their own authentication. A customer can send COM events, GreenLake events, or both, to the same targets. This lab covers COM events only, and the AI analysis applies to COM events only.
 - **It meets customers where they are.** One configuration setting selects the target. The project provides 18 adapters, including ServiceNow, Jira, Slack, Teams, PagerDuty and Splunk, and a generic webhook adapter for any other HTTP endpoint. A customer does not have to change its ITSM or ChatOps tool to benefit from COM. GitHub, Slack, Mattermost, Teams and Jira are validated end to end against live targets today. The other adapters are fully implemented but must be validated in the customer's own environment.
 - **It complements COM's own case creation.** Automatic case creation stays in place. Events, alerts and incidents also flow into the customer's own applications, several at once.
 - **It is quick to adopt.** Everything runs as containers. The Azure and AWS runbooks build the Relay and the queue from scratch, and a customer can start with one target and add others later by changing `TARGETS`.
@@ -1431,7 +1451,8 @@ Even for ServiceNow or OpsRamp, Relay + Shim is useful when the internal endpoin
 |---|---|
 | [Project README](https://github.com/jullienl/HPE-COM-Event-Integrations) | Overview, deployment models, supported integrations, and the AI-assisted investigation section. |
 | [com-event-core](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-core/README.md) | `CanonicalEvent`, the adapter table with validation status, how to add a new target, and the AI analysis enrichment guide. |
-| [com-event-relay](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-relay/README.md) | Relay and Shim architecture, delivery guarantees, and configuration. |
+| [com-event-relay](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-relay/README.md) | Relay and Shim architecture, delivery guarantees, configuration, and the [COM and GreenLake webhook contracts](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-relay/README.md#com-and-greenlake-webhook-contracts). |
+| [Register a webhook in HPE GreenLake](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-relay/README.md#register-a-webhook-in-hpe-greenlake) | How to receive HPE GreenLake platform events, such as audit logs and expiring subscriptions, which this lab does not cover. |
 | Runbooks | [Azure](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-relay/docs/Deploy-End-to-End-to-Azure.md), [AWS](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-relay/docs/Deploy-End-to-End-to-AWS.md) and [Bridge](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-bridge/docs/Deploy-End-to-End-On-Prem.md) end-to-end deployments. |
 | [ARCHITECTURE.md](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/ARCHITECTURE.md) | Implementation-level architecture and process mapping. |
 | Container images | `ghcr.io/jullienl/com-event-relay`, `ghcr.io/jullienl/com-event-shim` and `ghcr.io/jullienl/com-event-bridge` on GitHub Container Registry. |
