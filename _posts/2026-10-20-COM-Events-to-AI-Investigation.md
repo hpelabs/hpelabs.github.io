@@ -49,6 +49,8 @@ Throughout this lab, you’ll learn:
 
 This lab is built on [HPE COM Event Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations), an open-source project that routes HPE Compute Ops Management (COM) and HPE GreenLake platform webhook events to ITSM, SIEM, monitoring, and ChatOps targets, with durable delivery, optional AI enrichment, and no inbound port into your network.
 
+> 💡 New to some of these terms? See the [Glossary](#glossary) at the end of this guide.
+
 [↑ Back to Top](#)
 
 ## Two event sources, one pipeline
@@ -446,7 +448,7 @@ The **COM Webhooks HOL** collection is already loaded in Bruno and contains the 
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-18a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-18a.png){: data-lightbox="gallery"}{:class="img-600"}
 
-    - **CLoud Relay**: the public HTTPS endpoint. It answers the COM verification handshake, checks the `x-shim-secret` header, and puts each valid event on a durable cloud queue.
+    - **Cloud Relay**: the public HTTPS endpoint. It answers the COM verification handshake, checks the `x-shim-secret` header, and puts each valid event on a durable cloud queue.
     - **On-prem Shim**: runs on your lab VM, and you start it in Task 2. It pulls events from the queue, then normalizes, de-duplicates, and delivers them to your targets.
 
     The Shim only makes outbound connections, so no inbound port is opened into your network. The Relay URL for your station is already set in the Bruno environment, so you do not need to change it.
@@ -1130,8 +1132,6 @@ First send the incident with no enricher, to see what the pipeline delivers on i
    $RelayUrl = (Select-String -Path .\bruno.env -Pattern '^RELAY_URL=(.*)$').Matches[0].Groups[1].Value.Trim()
    $Secret   = (Get-Content .\secrets\com-shared-secret.txt -Raw).Trim()
    $Serial   = $DeviceId.Split('+')[1]
-   $Team     = [int]($env:USERNAME -replace '^.*-T', '')
-   $IloAddr  = "10.18.22.20:{0}" -f (8100 + $Team)
    $Headers  = @{
        "x-shim-secret"                 = $Secret
        "x-compute-ops-mgmt-event-type" = "compute-ops-mgmt.server.updated"
@@ -1141,7 +1141,7 @@ First send the incident with no enricher, to see what the pipeline delivers on i
        @{
            id        = $DeviceId
            type      = "compute-ops-mgmt/server"
-           name      = "hol-storage-server"
+           name      = $ServerName
            operation = "Updated"
            updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
            firmwareBundleUri = "/compute-ops-mgmt/v1/firmware-bundles/86542f6c69ed49ceb75452ec85e753ad"
@@ -1151,7 +1151,7 @@ First send the incident with no enricher, to see what the pipeline delivers on i
                model        = "ProLiant DL325 Gen12"
                health       = $Health
                powerState   = "ON"
-               bmc          = @{ ip = $IloAddr }
+               bmc          = @{ ip = $BmcAddress }
            }
            tags = @{}
        } | ConvertTo-Json -Depth 6
@@ -1164,7 +1164,7 @@ First send the incident with no enricher, to see what the pipeline delivers on i
    }
    ```
 
-   This simplified payload includes the key fields needed for this exercise. Setting `hardware.health.summary` to `CRITICAL` causes the Shim's health monitor to raise an incident. The hardware fields identify the server, while `hardware.bmc.ip` points to your team's simulated iLO, on port `81NN` where `NN` is your team number, from which the Shim collects diagnostic evidence when the `ilo_ai` enricher is enabled.
+   This simplified payload includes the key fields needed for this exercise. Setting `hardware.health.summary` to `CRITICAL` causes the Shim's health monitor to raise an incident. The hardware fields identify the server, while `hardware.bmc.ip` uses `$BmcAddress` from **Station Info** to point to your team's simulated iLO, from which the Shim collects diagnostic evidence when the `ilo_ai` enricher is enabled.
 
 8. Send the simulated incident to your Relay. Copy and paste the whole block then press **Enter**:
 
@@ -1323,7 +1323,7 @@ This requires access to the COM API, so the Shim uses the personal API client th
    (Invoke-WebRequest -Method Post -Uri $RelayUrl -Headers $Headers -ContentType "application/json" -Body $RaiseJson -UseBasicParsing).StatusCode
    ```
 
-   If you closed that tab, paste the `$DeviceId` line from **Station Info** again, then run the block of the previous section again. It prepares the variables and sends the incident, so you can skip this command.
+   If you closed that tab, paste the **Server for the AI steps** block from **Station Info** again, then run the block of the previous section again. It prepares the variables and sends the incident, so you can skip this command.
 
 6. Watch the Shim window. The log lines look like the ones of the previous section, and the event takes a little longer because the Shim first asks COM for your firmware bundle and its advisories. If COM cannot be reached or the credentials are wrong, the Shim logs a warning and delivers the event without the advisories, as it does for any enrichment that fails.
 
@@ -1446,6 +1446,38 @@ Even for ServiceNow or OpsRamp, Relay + Shim is useful when the internal endpoin
 4. Share your feedback, ideas and new adapters through [GitHub issues](https://github.com/jullienl/HPE-COM-Event-Integrations/issues).
 
 > **Note**: This project is a reference solution and is not an officially supported HPE product. Position it as an accelerator that customers and partners can adopt, adapt and extend.
+
+[↑ Back to Top](#)
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| **AIOps** | Artificial Intelligence for IT Operations. The use of AI to analyze operational data, such as events, logs and metrics, to detect, investigate and resolve incidents faster. |
+| **AI agent** | A program that uses an LLM with a defined role and instructions to perform a task. In this lab, the `com-rca` agent analyzes a COM incident and writes a report. |
+| **AI Gateway** | A separate open-source service that receives analysis requests from the Shim, calls the LLM, and returns a structured report. |
+| **BMC** | Baseboard Management Controller. The dedicated management processor of a server. On HPE ProLiant servers, the BMC is the iLO. |
+| **ChatOps** | Running operations through a chat tool, such as Slack, Microsoft Teams or Mattermost, where alerts are posted and teams collaborate on them. |
+| **COM** | HPE Compute Ops Management. The HPE GreenLake cloud service that manages HPE servers and sends the webhook events used in this lab. |
+| **Correlation (raise/clear)** | Linking a recovery event to the incident that the problem event opened, so the Shim can close the ticket automatically when the server recovers. The link uses a correlation key, such as `server:<serial>:power`. |
+| **De-duplication** | Recognizing that an event was already processed, so that a repeated event does not create a second message or ticket. |
+| **Enricher** | A stage of the Shim that adds information to an event before delivery, such as iLO evidence, an AI analysis, or HPE Customer Advisories. You select enrichers with the `ENRICHERS` setting. |
+| **HPE Customer Advisory** | A notice published by HPE about a known issue, its affected products and firmware, and the recommended fix. |
+| **iLO** | HPE Integrated Lights-Out. The BMC of HPE ProLiant servers. It exposes the hardware state, logs and settings through the Redfish API. |
+| **ITSM** | IT Service Management. The processes and tools, such as ServiceNow, Jira Service Management or Halo, that teams use to track incidents, problems and changes as tickets. GitHub Issues plays this role in the lab. |
+| **LLM** | Large Language Model. The AI model, such as GPT or Claude, that reads the evidence and writes the analysis. |
+| **Normalization** | Converting events from different sources into one common format, so every target adapter works the same way. |
+| **Queue** | A durable buffer, Azure Service Bus in this lab, that keeps each event until the Shim confirms it processed it. Events that fail too many times move to a dead-letter queue for investigation. |
+| **RCA** | Root Cause Analysis. The investigation that identifies why an incident happened, not only what happened. |
+| **Redfish** | The DMTF standard REST API for server management. The Shim uses it to read evidence from the iLO. |
+| **Relay** | The public HTTPS endpoint of the project, hosted in the cloud. It receives COM webhooks and puts each event on the queue. |
+| **SaaS** | Software as a Service. Software hosted and operated by the provider, such as COM, that you use over the internet. |
+| **Shared secret** | A value known only by COM and the Relay. COM sends it in a header with every event, so the Relay can reject requests that do not come from your webhook. |
+| **Shim** | The component that runs in your network. It pulls events from the queue, then normalizes, de-duplicates, enriches and delivers them to your targets. |
+| **SIEM** | Security Information and Event Management. A platform, such as Splunk or Microsoft Sentinel, that collects and analyzes events and logs to detect security threats and support audits. |
+| **Target adapter** | The part of the Shim that sends an event to one destination, such as Mattermost, GitHub, ServiceNow or Splunk. You select adapters with the `TARGETS` setting. |
+| **Webhook** | An HTTPS request that a service sends automatically when something happens. COM sends a webhook to the Relay each time an event matches your filter. |
+{: .col1-20}
 
 [↑ Back to Top](#)
 
