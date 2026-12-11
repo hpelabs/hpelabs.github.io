@@ -330,7 +330,7 @@ Today, webhooks in COM can only be configured through the COM API. The COM GUI d
 
 Before you can call the COM API, you must authenticate. API calls carry an access token, and you obtain tokens with a **personal API client**: a client ID and a client secret that belong to your user. A token has the same permissions as the user who created the client, and it is valid for a limited time (120 minutes for COM). You create the personal API client once, and you can generate new tokens from it whenever you need.
 
-1. On the HPE GreenLake homepage, click on the global navigation menu **≡** > **IAM and administration** > **Personal API clients**.
+1. On the HPE GreenLake homepage, click on the global navigation menu **≡** > **IAM and administration** > **API access**.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-5.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-5.png){: data-lightbox="gallery"}{:class="img-900"}
 
