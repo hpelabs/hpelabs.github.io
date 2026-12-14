@@ -414,6 +414,117 @@ Which renders as a styled badge like:
 
 [↑ Back to Top](#)
 
+### Glossary Term Popups
+
+A term in a lab guide can show its definition in a small popup when readers hover over it, focus it with the keyboard, or click or tap it. 
+
+[![]( {{ site.baseurl }}/assets/images/instructions/image-11.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/instructions/image-11.png){:class="img-100pct"}{: data-lightbox="gallery"}
+
+The page does not move, so readers keep their place. Close the popup by moving the pointer away, clicking elsewhere, or pressing **Escape**.
+
+The definitions come from a glossary table in the same page, so each definition is written only once.
+
+1. Add a `# Glossary` section to your lab guide, usually near the end, with one table row per term. Start the first cell of each row with an anchor whose `id` begins with `g-`:
+
+    ```markdown
+    # Glossary
+
+    | Term | Meaning |
+    |---|---|
+    | <span id="g-itsm"></span>**ITSM** | IT Service Management. The tools, such as ServiceNow or Jira, that teams use to track incidents as tickets. |
+    | <span id="g-relay"></span>**Relay** | The public HTTPS endpoint that receives COM webhooks and puts each event on the queue. |
+    {: .col1-20}
+    ```
+
+    The popup shows the text of the first cell as its title and the second cell as the definition. Formatting such as `code` and **bold** is kept.
+
+2. In the text, link the **first use** of the term to its anchor, like any in-page link:
+
+    ```markdown
+    The project routes COM events to [ITSM](#g-itsm) tools through a [Relay](#g-relay) hosted in Azure.
+    ```
+
+    The link is shown with a dotted underline and opens the popup instead of jumping to the glossary.
+
+**Important rules:**
+
+- The anchor `id` must start with `g-`, be unique in the page, and use lowercase letters and hyphens, for example `g-shared-secret`. Links to other anchors, such as `#task-2`, keep working as normal jumps.
+- Each anchor must be in the **first cell** of a table row that has the definition in its **second cell**. A link whose anchor is not found that way stays a normal link to the glossary.
+- Link only the first use of each term, so the text does not get crowded with underlined words.
+- Without JavaScript, the links still jump to the glossary entry.
+
+> 💡 **Tip**
+>
+>{: .small-space}
+>
+> The `COM-Events-to-AI-Investigation` lab guide is a complete example: its `# Glossary` section and the term links in the Introduction and Lab Objectives.
+
+
+[↑ Back to Top](#)
+
+### "You Are Here" Strip
+
+In a lab guide with several components, a **You are here** strip at the top of a section shows the whole pipeline with the components of that section highlighted, and where the reader works.
+
+1. In the front matter, list the steps of your pipeline, separated by commas:
+
+    ```yaml
+    where_path: "COM,Relay,Queue,Shim,Mattermost,GitHub Issues"
+    ```
+
+2. At the top of a section, just below its heading, add the strip and list the steps to highlight in `at`. Use the exact names of `where_path`:
+
+    ```liquid
+    {% raw %}{% include where.html at="Shim,Mattermost" work="the **Shim** tab of the Windows Terminal" %}{% endraw %}
+    ```
+
+    | Parameter | Meaning |
+    |---|---|
+    | `at` | The steps to highlight, separated by commas. |
+    | `work` | Optional. Where the reader works in this section. Markdown is allowed. |
+    | `path` | Optional. Another list of steps for this strip only, for example `path="Bruno,COM,Relay"`, or another front matter value such as `path=page.where_path_task3`. |
+    {: .col1-20}
+
+**Important rules:**
+
+- Leave a blank line before and after the `{% raw %}{% include %}{% endraw %}` line.
+- A name in `at` that is not in the path is ignored, so check the spelling if a step is not highlighted.
+
+> 💡 **Tip**
+>
+>{: .small-space}
+>
+> For a bigger picture at the start of each task, add a Mermaid diagram with `mermaid: true` in the front matter and a `<div class="mermaid">` block. Write `<br>` and other HTML tags in node labels as `&lt;br&gt;`, otherwise the browser removes them before Mermaid reads the diagram. The `COM-Events-to-AI-Investigation` lab guide has an example at the start of each task.
+
+
+[↑ Back to Top](#)
+
+### Power Action Tracker
+
+When readers power a server off and on several times, a **⚡ Power action N of M** strip at each power step shows which action they are on, the ones already done, and the server state before and after the step.
+
+1. In the front matter, list the power actions in order:
+
+    ```yaml
+    power_steps: "OFF,ON,OFF,ON,OFF,ON"
+    ```
+
+2. Below the step that asks for a power action, add the strip with the number of that action. It can be indented inside a numbered step:
+
+    ```liquid
+    5. Power off your server again from Compute Ops Management.
+
+       {% raw %}{% include power.html step=3 %}{% endraw %}
+    ```
+
+**Important rules:**
+
+- Number the actions from `1`, in the order of `power_steps`. When you add or remove a power action in the guide, update `power_steps` and the `step` numbers that follow.
+- Add a table at the start of the task that lists each action and its expected result, so readers can see the whole sequence. The `COM-Events-to-AI-Investigation` lab guide has an example at the start of Task 2.
+
+
+[↑ Back to Top](#)
+
 ### Adding Images in Lab Guides
 
 Always use the following format when inserting images

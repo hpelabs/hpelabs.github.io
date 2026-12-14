@@ -15,13 +15,17 @@ tags:
 exclude: false
 collapsible: true
 collapsible_expanded: true
+mermaid: true
+power_steps: "OFF,ON,OFF,ON,OFF,ON"
+where_path: "COM,Relay,Queue,Shim,Mattermost,GitHub Issues"
+where_path_task3: "You (Relay tab),Relay,Queue,Shim,COM API,Simulated iLO,AI Gateway,Mattermost,GitHub Issues"
 ---
 
 Hands-on Lab Guide
 
 # Introduction
 
-This lab takes you through a Compute Ops Management (COM) event from webhook registration to delivery. You will first observe a real server power event, then use simulated events to explore AIOps: an AI agent powered by a large language model (LLM) analyzes the incident with Redfish evidence and HPE Customer Advisories, and suggests a likely root cause and fix.
+This lab takes you through a Compute Ops Management ([COM](#g-com)) event from [webhook](#g-webhook) registration to delivery. You will first observe a real server power event, then use simulated events to explore [AIOps](#g-aiops): an [AI agent](#g-ai-agent) powered by a large language model ([LLM](#g-llm)) analyzes the incident with [Redfish](#g-redfish) evidence and [HPE Customer Advisories](#g-hpe-customer-advisory), and suggests a likely root cause and fix.
 
 > **Note**: The HPE COM Event Integrations project now also receives **HPE GreenLake platform** webhook events, such as audit logs and expiring subscriptions. This lab covers **Compute Ops Management events only**. See [Two event sources, one pipeline](#two-event-sources-one-pipeline) for what GreenLake support adds.
 
@@ -29,15 +33,15 @@ This lab takes you through a Compute Ops Management (COM) event from webhook reg
 
 # Lab Objectives
 
-By the end of the lab, you will be able to create COM webhooks and use the open-source [HPE COM Event Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations) project, in its Relay + Shim deployment, to follow an event as it is authenticated, queued, normalized, de-duplicated, correlated, and delivered to Mattermost and GitHub. You will then enrich a simulated incident with iLO evidence, an AI analysis, and HPE Customer Advisories, and compare the result with a baseline without enrichment.
+By the end of the lab, you will be able to create COM webhooks and use the open-source [HPE COM Event Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations) project, in its [Relay](#g-relay) + [Shim](#g-shim) deployment, to follow an event as it is authenticated, queued, [normalized](#g-normalization), [de-duplicated](#g-de-duplication), [correlated](#g-correlation), and delivered to Mattermost and GitHub. You will then enrich a simulated incident with [iLO](#g-ilo) evidence, an AI analysis, and HPE Customer Advisories, and compare the result with a baseline without enrichment.
 
 Throughout this lab, you’ll learn:
-- How HPE COM webhooks, event filters, handshake verification, and shared-secret authentication work
+- How HPE COM webhooks, event filters, handshake verification, and [shared-secret](#g-shared-secret) authentication work
 - How to create a RAISE webhook and a CLEAR webhook in COM with the COM API
-- How the Relay, the queue, and the Shim work together, and why a durable queue protects events when a target is slow or down
+- How the Relay, the [queue](#g-queue), and the Shim work together, and why a durable queue protects events when a target is slow or down
 - How to deliver the same event to several targets by changing the `TARGETS` setting
 - How de-duplication avoids repeated messages and tickets, and how raise/clear correlation closes the ticket when the server recovers
-- How to enable enrichers with the `ENRICHERS` setting without changing the Relay, the queue, or the targets
+- How to enable [enrichers](#g-enricher) with the `ENRICHERS` setting without changing the Relay, the queue, or the targets
 - How the Shim reads read-only evidence from an iLO through Redfish, and how an AI agent uses an LLM to turn it into a report with a likely root cause and recommended actions
 - How to separate observed evidence, probable causes, and unverified hypotheses, and how to use the confidence level of the report
 - How HPE Customer Advisories add context to an incident
@@ -47,9 +51,7 @@ Throughout this lab, you’ll learn:
 
 # About HPE COM Event Integrations
 
-This lab is built on [HPE COM Event Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations), an open-source project that routes HPE Compute Ops Management (COM) and HPE GreenLake platform webhook events to ITSM, SIEM, monitoring, and ChatOps targets, with durable delivery, optional AI enrichment, and no inbound port into your network.
-
-> 💡 New to some of these terms? See the [Glossary](#glossary) at the end of this guide.
+This lab is built on [HPE COM Event Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations), an open-source project that routes HPE Compute Ops Management (COM) and HPE GreenLake platform webhook events to [ITSM](#g-itsm), [SIEM](#g-siem), monitoring, and [ChatOps](#g-chatops) targets, with durable delivery, optional AI enrichment, and no inbound port into your network.
 
 [↑ Back to Top](#)
 
@@ -74,7 +76,7 @@ COM can send events to an HTTPS endpoint through webhooks. In theory a target th
 | Need | What the project provides |
 |---|---|
 | Compatibility | The COM verification handshake and shared-secret authentication, and the GreenLake verification challenge and HMAC signature, which most targets do not support. |
-| Payload transformation | Every COM or GreenLake event becomes a neutral `CanonicalEvent`, and one adapter per target maps it to the API that target expects. |
+| Payload transformation | Every COM or GreenLake event becomes a neutral `CanonicalEvent`, and one [adapter](#g-target-adapter) per target maps it to the API that target expects. |
 | Reliability | A durable queue, retry, and safe handling of target outages. |
 | Event lifecycle | A stable `correlation_key` that ties a problem to its recovery, so the ticket opened by the raise can be closed by the clear. |
 | Fan-out | One COM event delivered to several targets, each with its own de-duplication. |
@@ -90,7 +92,7 @@ COM can send events to an HTTPS endpoint through webhooks. In theory a target th
 | **Queue** (Azure Service Bus) | The durable buffer between the Relay and the Shim. |
 | **Shim** (`com-event-shim` image) | Runs on your VM. It pulls events from the queue, then normalizes, de-duplicates, enriches, and delivers them. |
 | **Core** ([com-event-core](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-core)) | The shared package inside the Shim: normalization, de-duplication, raise/clear correlation, all target adapters, and the enrichers. |
-| **AI Gateway** ([ai-gateway](https://github.com/jullienl/ai-gateway), separate project) | The analyzer that Task 3 calls to turn iLO evidence into a report. |
+| **[AI Gateway](#g-ai-gateway)** ([ai-gateway](https://github.com/jullienl/ai-gateway), separate project) | The analyzer that Task 3 calls to turn iLO evidence into a report. |
 {: .col1-30}
 
  > 💡 **Why is it called a Shim?** In software, a shim is a thin layer placed between two components so that they can work together without either of them being changed. Here the Shim sits between the queue and your targets. It adapts each COM event to what each target expects, so neither COM nor the targets need to be modified.
@@ -138,6 +140,29 @@ Each team will have the following physical and virtual infrastructure:
 
 [↑ Back to Top](#)
 
+## Where each component runs
+
+The lab moves between several components, and some of them run outside your VM. Use this table whenever you are not sure which component a step works on, or where to look for its output.
+
+| Component | Runs on | Yours or shared | Where you work with it |
+|---|---|---|---|
+| **COM** (in HPE GreenLake) | HPE cloud ([SaaS](#g-saas)) | Your own workspace and server | The **HPE GreenLake** tab of Chrome, and **Bruno** for the COM API |
+| **Relay** | Azure Container Apps | Yours | The **Relay** tab of the Windows Terminal, with `az` commands |
+| **Queue** | Azure Service Bus | Yours | The **Relay** tab of the Windows Terminal, with `az` commands |
+| **Shim** | Docker on your VM | Yours | The **Shim** tab of the Windows Terminal, where its log scrolls. **Ctrl**+**C** in this tab stops it. |
+| **Mattermost** | Lab server | Your own private channel | The **Mattermost** app on your desktop |
+| **GitHub Issues** | github.com | **Shared by all teams** | The **GitHub Issues** bookmark in Chrome. Find your issues by the serial number of your server. |
+| **Simulated iLO** (Task 3) | Lab server | Yours, one per team | You do not open it. The Shim reads it, and you see its requests in the Shim log. |
+| **AI Gateway** (Task 3) | Lab server | Shared by all teams | You do not open it. The Shim calls it, and you see its requests in the Shim log. |
+{: .col1-20}
+
+You open two tabs in the **Windows Terminal** during the lab, and you give each one a name so you never confuse them:
+
+- **Relay** tab: where you inspect the Relay and the queue in Azure in Task 2, and where you send the simulated events to the Relay in Task 3.
+- **Shim** tab: where the Shim runs and logs everything it does. You stop and restart the Shim in this tab.
+
+[↑ Back to Top](#)
+
 ## Connecting to the lab environment
 
 To access the Windows virtual machine in our VMware Omnissa Horizon lab environment complete these steps:
@@ -179,6 +204,36 @@ To access the Windows virtual machine in our VMware Omnissa Horizon lab environm
 <p class="step-meta">(Task 1 of 3) ⏱️ ~20 min</p>
 
 In this first task you will create a webhook in COM that sends an event every time your server is powered off. These are real events from your own server.
+
+<div class="mermaid">
+flowchart LR
+  Bruno["Bruno&lt;br&gt;&lt;small&gt;your VM&lt;/small&gt;"] -- "creates webhook" --> COM["COM&lt;br&gt;&lt;small&gt;HPE cloud&lt;/small&gt;"]
+  COM -- "webhook" --> Relay["Relay&lt;br&gt;&lt;small&gt;Azure&lt;/small&gt;"]
+  Tab["Relay tab&lt;br&gt;&lt;small&gt;your VM&lt;/small&gt;"] -. "simulated event" .-> Relay
+  Relay --> Queue["Queue&lt;br&gt;&lt;small&gt;Azure&lt;/small&gt;"]
+  Queue --> Shim["Shim&lt;br&gt;&lt;small&gt;your VM&lt;/small&gt;"]
+  Shim --> MM["Mattermost&lt;br&gt;&lt;small&gt;lab server&lt;/small&gt;"]
+  Shim --> GH["GitHub Issues&lt;br&gt;&lt;small&gt;github.com&lt;/small&gt;"]
+  Shim -.-> API["COM API&lt;br&gt;&lt;small&gt;HPE cloud&lt;/small&gt;"]
+  Shim -.-> ILO["Simulated iLO&lt;br&gt;&lt;small&gt;lab server&lt;/small&gt;"]
+  Shim -.-> AI["AI Gateway&lt;br&gt;&lt;small&gt;lab server&lt;/small&gt;"]
+  classDef new fill:#03a883,stroke:#03a883,color:#fff
+  classDef inplace stroke:#03a883,stroke-width:2px
+  classDef later fill:transparent,stroke:#8b949e,stroke-width:2px,stroke-dasharray:6 4,color:#8b949e
+  class Bruno,COM,Relay new
+  class Tab,Queue,Shim,MM,GH,ILO,AI,API later
+</div>
+
+<p class="diagram-legend"><span class="legend-item"><span class="legend-swatch new"></span>First used in this task</span><span class="legend-item"><span class="legend-swatch inplace"></span>Already in place</span><span class="legend-item"><span class="legend-swatch later"></span>Used in a later task</span></p>
+
+**Components in this task**
+
+| Component | Runs on | What you do with it in this task |
+|---|---|---|
+| **COM** (in HPE GreenLake) | HPE cloud | You create a personal API client, then a webhook through the COM API. |
+| **Bruno** | Your VM | You send the COM API requests. |
+| **Relay** | Azure | You do not work on it yet. It answers the COM handshake when you create the webhook. |
+{: .col1-20}
 
 ## What are webhooks?
 
@@ -289,6 +344,8 @@ This matches any server event whose power state changed from `ON` to something e
 
 ## Connecting to the HPE GreenLake Cloud Platform
 
+{% include where.html at="COM" work="Chrome, in the HPE GreenLake portal" %}
+
 HPE GreenLake is the cloud platform that hosts COM. Each station has its own workspace, and your server is already onboarded into the COM instance of that workspace. In this part you sign in to HPE GreenLake and check your workspace. Later you will power your server off and on to generate the events that your webhook reacts to.
 
 1. From your Horizon desktop, open Google Chrome:
@@ -328,6 +385,8 @@ HPE GreenLake is the cloud platform that hosts COM. Each station has its own wor
 
 ## Create a Personal API client
 
+{% include where.html at="COM" work="Chrome, in the HPE GreenLake portal" %}
+
 Today, webhooks in COM can only be configured through the COM API. The COM GUI does not provide any option for it yet.
 
 Before you can call the COM API, you must authenticate. API calls carry an access token, and you obtain tokens with a **personal API client**: a client ID and a client secret that belong to your user. A token has the same permissions as the user who created the client, and it is valid for a limited time (120 minutes for COM). You create the personal API client once, and you can generate new tokens from it whenever you need.
@@ -338,13 +397,13 @@ Before you can call the COM API, you must authenticate. API calls carry an acces
 
 2. Select **Create personal API client**.
 
-    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-6.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-6.png){: data-lightbox="gallery"}{:class="img-600"}
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-6.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-6.png){: data-lightbox="gallery"}{:class="img-900"}
 
 3. Enter a name for the API client, for example `COM-HOL`.
 
 4. For **Service**, select **GreenLake platform and most services**.
 
-    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-7.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-7.png){: data-lightbox="gallery"}{:class="img-500"}
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-7.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-7.png){: data-lightbox="gallery"}{:class="img-400"}
 
 5. Click **Create personal API client**. HPE GreenLake shows that your credentials were created.
 
@@ -366,6 +425,8 @@ You now have everything needed to authenticate to the COM API and create your we
 
 
 ## Configure the webhook with Bruno
+
+{% include where.html path="Bruno,COM,Relay,Queue,Shim,Mattermost,GitHub Issues" at="Bruno,COM,Relay" work="Bruno, which calls the COM API. COM then contacts your **Relay** in Azure." %}
 
 In the next steps you call the COM API with **Bruno**, an API client installed on your desktop. Bruno sends the HTTP requests and shows you exactly what is sent to COM and what COM returns.
 
@@ -448,8 +509,8 @@ The **COM Webhooks HOL** collection is already loaded in Bruno and contains the 
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-18a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-18a.png){: data-lightbox="gallery"}{:class="img-600"}
 
-    - **Cloud Relay**: the public HTTPS endpoint. It answers the COM verification handshake, checks the `x-shim-secret` header, and puts each valid event on a durable cloud queue.
-    - **On-prem Shim**: runs on your lab VM, and you start it in Task 2. It pulls events from the queue, then normalizes, de-duplicates, and delivers them to your targets.
+    - **Relay** (in Azure): the public HTTPS endpoint. It answers the COM verification handshake, checks the `x-shim-secret` header, and puts each valid event on a durable cloud queue.
+    - **Shim** (on your VM): you start it in Task 2. It pulls events from the queue, then normalizes, de-duplicates, and delivers them to your targets.
 
     The Shim only makes outbound connections, so no inbound port is opened into your network. The Relay URL for your station is already set in the Bruno environment, so you do not need to change it.
 
@@ -500,6 +561,16 @@ The **COM Webhooks HOL** collection is already loaded in Bruno and contains the 
 
 Your webhook is now active, so COM sends an event to the Relay each time your server powers off. In the next task you look more closely at the Relay in Azure and at what happens to an event once it arrives.
 
+**What is in place after Task 1**
+
+```text
+   COM (HPE cloud)        RAISE webhook: power ON -> OFF               ◀ new
+     -> Relay (Azure)     answered the handshake, webhook is ACTIVE    ◀ new
+     -> Queue (Azure)     ready, nothing reads it yet
+     -> Shim (your VM)    not started yet
+```
+{: .no-copy}
+
 [↑ Back to Top](#)
 
 # Task 2 - Live COM event
@@ -514,10 +585,45 @@ In Task 1 you registered a webhook that points to the Azure Relay. In this task 
 4. You add a second target, GitHub, by changing one parameter.
 5. You create a second webhook so that a recovery closes the GitHub issue.
 
+<div class="mermaid">
+flowchart LR
+  Bruno["Bruno&lt;br&gt;&lt;small&gt;your VM&lt;/small&gt;"] -- "creates webhook" --> COM["COM&lt;br&gt;&lt;small&gt;HPE cloud&lt;/small&gt;"]
+  COM -- "webhook" --> Relay["Relay&lt;br&gt;&lt;small&gt;Azure&lt;/small&gt;"]
+  Tab["Relay tab&lt;br&gt;&lt;small&gt;your VM&lt;/small&gt;"] -. "simulated event" .-> Relay
+  Relay --> Queue["Queue&lt;br&gt;&lt;small&gt;Azure&lt;/small&gt;"]
+  Queue --> Shim["Shim&lt;br&gt;&lt;small&gt;your VM&lt;/small&gt;"]
+  Shim --> MM["Mattermost&lt;br&gt;&lt;small&gt;lab server&lt;/small&gt;"]
+  Shim --> GH["GitHub Issues&lt;br&gt;&lt;small&gt;github.com&lt;/small&gt;"]
+  Shim -.-> API["COM API&lt;br&gt;&lt;small&gt;HPE cloud&lt;/small&gt;"]
+  Shim -.-> ILO["Simulated iLO&lt;br&gt;&lt;small&gt;lab server&lt;/small&gt;"]
+  Shim -.-> AI["AI Gateway&lt;br&gt;&lt;small&gt;lab server&lt;/small&gt;"]
+  classDef new fill:#03a883,stroke:#03a883,color:#fff
+  classDef inplace stroke:#03a883,stroke-width:2px
+  classDef later fill:transparent,stroke:#8b949e,stroke-width:2px,stroke-dasharray:6 4,color:#8b949e
+  class Queue,Shim,MM,GH new
+  class Bruno,COM,Relay inplace
+  class Tab,ILO,AI,API later
+</div>
+
+<p class="diagram-legend"><span class="legend-item"><span class="legend-swatch new"></span>First used in this task</span><span class="legend-item"><span class="legend-swatch inplace"></span>Already in place</span><span class="legend-item"><span class="legend-swatch later"></span>Used in a later task</span></p>
+
+**Components in this task**
+
+| Component | Runs on | What you do with it in this task |
+|---|---|---|
+| **Relay** and **Queue** | Azure | You inspect them in the **Relay** tab of the Windows Terminal. |
+| **Shim** | Docker on your VM | You start and restart it in the **Shim** tab, and follow its log there. |
+| **COM** (in HPE GreenLake) | HPE cloud | You power your server off and on, and you create a second webhook with Bruno. |
+| **Mattermost** | Lab server | You read the notifications in your private channel. |
+| **GitHub Issues** | github.com, shared by all teams | You read the issues that the Shim opens and closes for your server. |
+{: .col1-20}
+
 > **Note**: A power action in COM takes a few minutes to complete, and COM can take another minute or two to send the event. Wait until the server shows its new power state, and until the Shim logs the event, before you start the next action.
 
 
 ## Inspect your queue and Relay in Azure
+
+{% include where.html at="Relay,Queue" work="the **Relay** tab of the Windows Terminal" %}
 
 Before you generate any event, look at the two Azure components behind the URL your webhook points to: the **Relay** and the **queue** it writes to.
 
@@ -529,9 +635,9 @@ The solution splits the work in two parts and puts a durable queue between them:
 
 [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-20a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-20a.png){: data-lightbox="gallery"}{:class="img-800"}
 
-- The **Cloud Relay** is deliberately simple. It does one job, accepting events from COM safely and quickly, so COM always sees a healthy endpoint.
-- The **Queue** keeps every accepted event until the Shim confirms it processed it. If the Shim is stopped or a target is down, events wait in the queue instead of being lost.
-- The **Shim** only makes outbound connections to the queue, so no inbound port is ever opened into your network.
+- The **Relay** (in Azure) is deliberately simple. It does one job, accepting events from COM safely and quickly, so COM always sees a healthy endpoint.
+- The **Queue** (in Azure) keeps every accepted event until the Shim confirms it processed it. If the Shim is stopped or a target is down, events wait in the queue instead of being lost.
+- The **Shim** (on your VM) only makes outbound connections to the queue, so no inbound port is ever opened into your network.
 
 The Relay and the queue of every station were deployed with the open-source project [HPE COM Event Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations). Its runbooks give the step-by-step instructions to build the same thing from scratch in your own environment:
 
@@ -545,11 +651,14 @@ Your lab account can read only your own queue and Relay, so you can follow your 
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-22.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-22.png){: data-lightbox="gallery"}{:class="img-800"}
 
-2. Then run:
+2. Name this tab **Relay**, so you can find it again later, then sign in to Azure:
 
    ```powershell
-   az login 
+   $Host.UI.RawUI.WindowTitle = "Relay"
+   az login
    ```
+
+   The first line only changes the title of the tab. You use this tab to work with the Relay and the queue in Azure, and later to send events to the Relay.
 
     > **💡 Tip**: Using the **Copy** Button
     >
@@ -561,69 +670,79 @@ Your lab account can read only your own queue and Relay, so you can follow your 
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-22a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-22a.png){: data-lightbox="gallery"}{:class="img-800"}
 
-3. Complete the sign-in in the browser window with the same username and password you used for GreenLake:
-
-    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0f.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0f.png){: data-lightbox="gallery"}{:class="img-800"}
-
-4. When asked, use the **Work or school account** option:
+3. A Microsoft sign-in window opens. Select **Work or school account**:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-23.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-23.png){: data-lightbox="gallery"}{:class="img-400"}
 
-5. At the **Sign in to all apps and websites on this device?** message, click **No, this app only**:
+4. In **Station Info**, copy the username from the **GreenLake/Azure username** section. It is the same username you used to sign in to HPE GreenLake:
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0f.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0f.png){: data-lightbox="gallery"}{:class="img-800"}
+
+5. Back in the sign-in window, paste the username with **Ctrl**+**V**, click **Next**, then enter the password from your login sheet, the same one you used for HPE GreenLake:
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0f1.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0f1.png){: data-lightbox="gallery"}{:class="img-400"}
+
+6. At the **Sign in to all apps and websites on this device?** message, click **No, this app only**:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-24.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-24.png){: data-lightbox="gallery"}{:class="img-400"}
 
-6. Go back to the **Terminal** and click inside it. After the sign-in, `az login` lists the Azure subscriptions your lab account can use, then waits at the line `Select a subscription and tenant (Type a number or Enter for no changes):`. You have only one subscription, marked with `*`, and it is already selected. Do not type anything, just press **Enter** to keep it:
+7. Go back to the **Terminal** and click inside it. After the sign-in, `az login` lists the Azure subscriptions your lab account can use, then waits at the line `Select a subscription and tenant (Type a number or Enter for no changes):`. You have only one subscription, marked with `*`, and it is already selected. Do not type anything, just press **Enter** to keep it:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25.png){: data-lightbox="gallery"}{:class="img-700"}
 
-    The command does not finish until you press **Enter**, so if the terminal looks stuck after the sign-in, it is waiting at this line. Once you press **Enter**, the prompt `PS C:\Users\...\hol>` comes back and you are signed in to Azure.
+   The command does not finish until you press **Enter**, so if the terminal looks stuck after the sign-in, it is waiting at this line. Once you press **Enter**, the prompt `PS C:\Users\...\hol>` comes back and you are signed in to Azure:
 
-7. In **Station Info**, find the **Azure CLI variables** block and copy it:
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25b.png){: data-lightbox="gallery"}{:class="img-700"}
+
+8. In **Station Info**, find the **Azure CLI variables** block and copy it:
     
-   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25a.png){: data-lightbox="gallery"}{:class="img-700"}
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-25a.png){: data-lightbox="gallery"}{:class="img-700"}
 
    The block contains four PowerShell variables that the commands in this task reuse. They hold the names of your own Azure resources: the resource group, the Service Bus namespace, your queue, and your Relay app. 
     
    The variables exist only in the terminal where you set them, so keep using the same terminal until the end of this task.
        
-8. Paste the block into the terminal to set the variables:
+9. Paste the block into the terminal to set the variables:
 
-   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-26.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-26.png){: data-lightbox="gallery"}{:class="img-600"}
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-26.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-26.png){: data-lightbox="gallery"}{:class="img-700"}
 
-9. Check that the Relay is running. It is a container in Azure Container Apps, and this command lists its running replicas:
+10. Check that the Relay is running. It is a container in Azure Container Apps, and this command lists its running replicas:
 
-   ```powershell
-   az containerapp replica list --resource-group $ResourceGroup --name $Relay --query "[].{replica:name, state:properties.runningState}" -o table
-   ```
+    ```powershell
+    az containerapp replica list --resource-group $ResourceGroup --name $Relay --query "[].{replica:name, state:properties.runningState}" -o table
+    ```
 
-   You should see at least one replica in the `Running` state. The Relay is kept running for the whole lab: COM does not retry, so an event sent while the Relay is down would be lost.
+    You should see at least one replica in the `Running` state. The Relay is kept running for the whole lab: COM does not retry, so an event sent while the Relay is down would be lost.
 
-10. Look at your Relay log:
+11. Look at your Relay log:
 
-   ```powershell
-   az containerapp logs show --resource-group $ResourceGroup --name $Relay --tail 30
-   ```
+    ```powershell
+    az containerapp logs show --resource-group $ResourceGroup --name $Relay --tail 30
+    ```
 
-   Each line is a JSON object. Look for this message:
+    Each line is a JSON object. Look for this message:
 
-   ```text
-   handshake received; echoing verification token
-   ```
-   {: .no-copy}
+    ```text
+    handshake received; echoing verification token
+    ```
+    {: .no-copy}
 
-   This is the verification handshake that COM ran when you created your webhook in Task 1: COM sent a challenge, and the Relay echoed it back, which turned the webhook `status` to `ACTIVE`. 
+    This is the verification handshake that COM ran when you created your webhook in Task 1: COM sent a challenge, and the Relay echoed it back, which turned the webhook `status` to `ACTIVE`. 
 
-   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-27.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-27.png){: data-lightbox="gallery"}{:class="img-900"}
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-27.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-27.png){: data-lightbox="gallery"}{:class="img-900"}
 
-11. Get the public address of your Relay:
+12. Get the public address of your Relay:
     
     ```powershell
     $FQDN = az containerapp show --resource-group $ResourceGroup --name $Relay --query properties.configuration.ingress.fqdn -o tsv
-    $FQDN        # Display the Relay URL
+    $FQDN
     ```
 
-12. Check the health of the Relay. It exposes two endpoints that need no secret:
+    The first line stores the public host name of your Relay in `$FQDN`, and the second line displays it. This is the address that COM calls: the webhook destination you set in Bruno in Task 1, `RELAY_URL`, is this host name followed by the COM path of the Relay, `https://<FQDN>/com/webhook`.
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-27a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-27a.png){: data-lightbox="gallery"}{:class="img-900"}
+
+13. Check the health of the Relay. It exposes two endpoints that need no secret:
 
     - `/healthz` is the **liveness** check. It answers `ok` when the Relay process is running.
     - `/readyz` is the **readiness** check. It answers `ready` only when the Relay can also reach the queue. Otherwise it returns `503`, which means events cannot be queued.
@@ -637,7 +756,7 @@ Your lab account can read only your own queue and Relay, so you can follow your 
  
     A monitoring tool can poll these two URLs in the same way to alert you when the Relay stops accepting events.
 
-13. See how the Relay was started. It is a container image published on [GitHub Container Registry](https://github.com/jullienl/HPE-COM-Event-Integrations/pkgs/container/com-event-relay), run as an Azure Container App with a public HTTPS address. This command shows its main settings:
+14. See how the Relay was started. It is a container image published on [GitHub Container Registry](https://github.com/jullienl/HPE-COM-Event-Integrations/pkgs/container/com-event-relay), run as an Azure Container App with a public HTTPS address. This command shows its main settings:
 
     ```powershell
     az containerapp show --resource-group $ResourceGroup --name $Relay --query "{image:properties.template.containers[0].image, url:properties.configuration.ingress.fqdn, port:properties.configuration.ingress.targetPort, minReplicas:properties.template.scale.minReplicas, env:properties.template.containers[0].env[].{name:name, value:value, secretRef:secretRef}}"
@@ -652,7 +771,7 @@ Your lab account can read only your own queue and Relay, so you can follow your 
 
     The deployment script in the [Azure runbook](https://github.com/jullienl/HPE-COM-Event-Integrations/blob/main/com-event-relay/docs/Deploy-End-to-End-to-Azure.md) creates the queue, its keys and this container with a handful of `az` commands.
 
-14. Look at your queue. The first command shows how many events are waiting and the rules the queue applies:
+15. Look at your queue. The first command shows how many events are waiting and the rules the queue applies:
 
     ```powershell
     az servicebus queue show --resource-group $ResourceGroup --namespace-name $Namespace --name $Queue --query "{active:countDetails.activeMessageCount, deadLetter:countDetails.deadLetterMessageCount, lockDuration:lockDuration, maxDeliveryCount:maxDeliveryCount, timeToLive:defaultMessageTimeToLive}"
@@ -665,15 +784,18 @@ Your lab account can read only your own queue and Relay, so you can follow your 
     | `lockDuration` | When the Shim receives an event, the event is locked for this time. If the Shim does not confirm it in time, the event goes back to the queue. `PT5M` is a duration in ISO 8601 format, and it means 5 minutes. |
     | `maxDeliveryCount` | The number of attempts before an event moves to the dead-letter queue. |
     | `timeToLive` | How long an event can wait in the queue before it expires. `P14D` means 14 days. |
+    {: .col1-15}
 
    Two access keys protect the queue. The Relay holds a key that can only send, and the Shim uses a key that can only listen. Neither can do the other's job.
 
-Keep this terminal open. You will come back to the queue and the Relay log after your first real event.
+Keep the **Relay** tab open. You will come back to the queue and the Relay log after your first real event.
 
 [↑ Back to Top](#)
 
 
 ## Run the Shim on your VM
+
+{% include where.html at="Shim,Mattermost" work="the **Shim** tab of the Windows Terminal, then Mattermost" %}
 
 The Relay and the queue are the cloud part of the pipeline. The **Shim**, named after the software term for a thin adapter between two systems, is the part that decides what happens to an event, and it runs on your VM as a Docker container.
 
@@ -690,17 +812,22 @@ The Relay and the queue are the cloud part of the pipeline. The **Shim**, named 
 
 ChatOps is the most common destination for events, and Slack is the usual choice. A Slack integration needs a Slack workspace, an app approved by the workspace administrator, and security settings that cannot be shared between 25 participants in a lab. This lab uses **Mattermost** instead, an open-source ChatOps tool hosted in the lab network. Each team has its own account and its own private channel, and the Shim sends to it with the same incoming webhook concept as Slack.
 
-1. Docker is already installed on your VM. In the **Windows Terminal** you used for Azure, click the **+** sign to open a second tab. Keep the first tab open, because it holds your Azure variables:
+1. Docker is already installed on your VM. In the **Windows Terminal**, click the **+** sign to open a second tab. Keep the **Relay** tab open, because it holds your Azure variables:
 
-   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-28a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-28a.png){: data-lightbox="gallery"}{:class="img-9000"}
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-28a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-28a.png){: data-lightbox="gallery"}{:class="img-900"}
 
-2. In the new tab, go to your station folder and check that the lab setup is complete. Copy and paste the following commands, then press **Enter**:
+2. In the new tab, copy and paste the following commands, then press **Enter**:
 
    ```powershell
+   $Host.UI.RawUI.WindowTitle = "Shim"
    cd $env:USERPROFILE\hol
    docker version
    Get-Content .\logon.log -Tail 3
    ```
+
+   The commands name this tab **Shim**, so you can tell it apart from the **Relay** tab, go to your station folder, and check that the lab setup is complete:
+
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-28b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-28b.png){: data-lightbox="gallery"}{:class="img-800"}
 
    `docker version` must show a `Server` section, and the last line of `logon.log` must be `ready`. This means the Docker engine is running and the Shim image is downloaded.
 
@@ -721,7 +848,7 @@ ChatOps is the most common destination for events, and Slack is the usual choice
      -v "${PWD}\secrets:/run/secrets:ro" `
      -e TARGETS=mattermost `
      -e SERVER_MONITORS=power `
-     ghcr.io/jullienl/com-event-shim:1.0.6
+     ghcr.io/jullienl/com-event-shim:1.0.7
    ```
 
     | Part of the command | Meaning |
@@ -731,7 +858,7 @@ ChatOps is the most common destination for events, and Slack is the usual choice
     | `-v "${PWD}\secrets:/run/secrets:ro"` | Makes your secret files available to the container, read-only. |
     | `-e TARGETS=mattermost` | Delivers events to the Mattermost adapter only. |
     | `-e SERVER_MONITORS=power` | Watches the power state of the server. A power off is a problem (`raise`) and a power on is a recovery (`clear`). |
-    | `ghcr.io/jullienl/com-event-shim:1.0.6` | The Shim image. |
+    | `ghcr.io/jullienl/com-event-shim:1.0.7` | The Shim image. |
 
    > **Note**: If the image cannot be downloaded, load the backup copy from your folder with `docker load -i .\com-event-shim.tar`, then run the command again.
 
@@ -758,7 +885,7 @@ ChatOps is the most common destination for events, and Slack is the usual choice
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-29.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-29.png){: data-lightbox="gallery"}{:class="img-900"}
 
-6. Leave the **Windows Terminal** open so that you can follow the Shim logs, then open Mattermost from the desktop:
+6. Leave the **Shim** tab open so that you can follow the Shim log, then open Mattermost from the desktop:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-30.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-30.png){: data-lightbox="gallery"}{:class="img-600"}
 
@@ -775,6 +902,8 @@ ChatOps is the most common destination for events, and Slack is the usual choice
 
 ## Generate a real COM event
 
+{% include where.html at="COM,Relay,Queue,Shim,Mattermost" work="Chrome (COM), the **Shim** tab, Bruno, Mattermost, then the **Relay** tab" %}
+
 Everything is in place: the webhook in COM, the Relay, the queue, and the Shim. Power off your server from HPE GreenLake to generate a real event.
 
 1. In the HPE GreenLake tab of Chrome, launch COM from **≡** > **Services** > **Compute Ops Management**:
@@ -783,13 +912,24 @@ Everything is in place: the webhook in COM, the Relay, the queue, and the Shim. 
 
 2. Open **Servers**, select your server, then click **Actions**, select **Power off**, and confirm. Leave the **Force power off** option unselected.
 
+   {% include power.html step=1 %}
+
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-34.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-34.png){: data-lightbox="gallery"}{:class="img-800"}
 
    COM detects the new power state and sends the event to your webhook. This can take up to a minute or two.
 
-3. Watch the Shim window. When the event arrives, the Shim logs that it delivered it:
+3. Go to the **Shim** tab and watch the **Shim log**. When the event arrives, the Shim logs that it delivered it to Mattermost:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-35.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-35.png){: data-lightbox="gallery"}{:class="img-800"}   
+
+   **How to read the Shim log**: every line in this tab is written by the Shim, even when it shows the address of another component. The address tells you which component the Shim is talking to:
+
+   | The line contains | The Shim is talking to |
+   |---|---|
+   | `azure.servicebus` | Your **Queue** in Azure. These lines show the Shim connecting to the queue to receive events. |
+   | `:8065/hooks/` | **Mattermost**, to post the notification. |
+   | `delivered to` | Nobody. The Shim confirms that a target accepted the event. |
+   {: .col1-30}
 
 4. Open Bruno and select the **List deliveries of server shutdown raise webhook** request:
 
@@ -801,13 +941,13 @@ Everything is in place: the webhook in COM, the Relay, the queue, and the Shim. 
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-35b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-35b.png){: data-lightbox="gallery"}{:class="img-800"}
 
-   The response contains a lot of data. It is the payload that COM sent to the Relay when your server was powered off. It follows the `server` data schema, because the `eventFilter` you defined when you created the webhook selects the `compute-ops/server` resource type (`type eq 'compute-ops/server'`). 
+   The response contains a lot of data. It comes from **COM**: it is the payload that COM sent to the Relay when your server was powered off. It follows the `server` data schema, because the `eventFilter` you defined when you created the webhook selects the `compute-ops/server` resource type (`type eq 'compute-ops/server'`).
 
 6. Open Mattermost. Your channel shows a new notification, `Server <name> is powered OFF`, with the severity, the action (`raise`), the model, and the serial number of your server.
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-36.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-36.png){: data-lightbox="gallery"}{:class="img-800"}
 
-7. Go back to the first tab of the **Windows Terminal**, the one with your Azure variables, and run the Relay log command from the previous section again:
+7. Go back to the **Relay** tab of the **Windows Terminal** and run the Relay log command from the previous section again:
 
    ```powershell
    az containerapp logs show --resource-group $ResourceGroup --name $Relay --tail 10
@@ -815,7 +955,7 @@ Everything is in place: the webhook in COM, the Relay, the queue, and the Shim. 
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-37.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-37.png){: data-lightbox="gallery"}{:class="img-900"}
 
-   The Relay logged `event enqueued` with status `202`. 
+   This is the **Relay log**, read from Azure. The Relay logged `event enqueued` with status `202`.
 
 8. Now check the queue:    
 
@@ -832,8 +972,8 @@ Everything is in place: the webhook in COM, the Relay, the queue, and the Shim. 
 > - The power state really changed from `ON` to `OFF`. A server that was already off sends nothing.
 > - In Bruno, **List all webhooks** shows your RAISE webhook as `ACTIVE`, and **List deliveries** shows a recent delivery.
 > - The Relay log contains `event enqueued`. If it does not, COM did not send the event: ask your proctor.
-> - The queue shows an `activeMessageCount` above `0`. If it does, the Shim is not running or cannot read the queue: look for an error in the Shim window.
-> - The Shim window shows a `delivered to` line. If it shows a delivery error instead, the target did not accept the event.
+> - The queue shows an `activeMessageCount` above `0`. If it does, the Shim is not running or cannot read the queue: look for an error in the **Shim** tab.
+> - The **Shim** tab shows a `delivered to` line. If it shows a delivery error instead, the target did not accept the event.
 
 This is the full path your event followed, from the power off to the message in your channel:
 
@@ -853,6 +993,8 @@ This is the full path your event followed, from the power off to the message in 
 
 ## Send the event to a second target
 
+{% include where.html at="Shim,GitHub Issues" work="the **Shim** tab, Chrome (COM and GitHub), Mattermost" %}
+
 A notification in a chat is useful, but an incident usually also needs a ticket. A strength of the Shim is that adding a target is a configuration change: you change the `TARGETS` parameter and load the settings file that has the credentials of the new target.
 
 In a real environment the second target is often an ITSM tool such as ServiceNow, Jira, or Halo. Those tools need an instance, licenses, and administrator configuration that a 25-team lab cannot provide. **GitHub Issues** shows exactly the same concept: the event becomes an issue, just as it would become a ticket in an ITSM tool. A GitHub repository dedicated to this lab receives the issues of all teams.
@@ -861,18 +1003,35 @@ The GitHub settings, the repository and the access token file, are in a second s
 
 1. Power your server back on. In Compute Ops Management, select your server, click **Actions**, and select **Power on**.
 
+   {% include power.html step=2 %}
+
    No event reaches your Shim. The webhook you created only matches a server going from `ON` to `OFF`, so a power on does not match its filter.
 
-2. Go to the **second tab** of the **Windows Terminal**, the one where you ran `docker run` and where the Shim logs are scrolling. Click inside it, then press **Ctrl**+**C** to stop the Shim. The tab returns to the `PS C:\Users\...\hol>` prompt. Because of `--rm`, the container is removed and its de-duplication memory is lost.
+2. Go to the **Shim** tab of the **Windows Terminal**, where you ran `docker run` and where the Shim log is scrolling. Click inside it, then press **Ctrl**+**C** to stop the Shim:
+
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-38a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-38a.png){: data-lightbox="gallery"}{:class="img-700"}
+
+   The tab returns to the `PS C:\Users\...\hol>` prompt. Because of `--rm`, the container is removed and its de-duplication memory is lost.
 
 3. See what the new settings file adds to the first one. Only the GitHub settings are new:
 
    ```powershell
-   cd $env:USERPROFILE\hol
    Compare-Object (Get-Content .\shim-1-mattermost.env) (Get-Content .\shim-2-github.env)
    ```
 
-4. Start the Shim again with two targets. Two things change: the settings file, and the `TARGETS` line:
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-38b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-38b.png){: data-lightbox="gallery"}{:class="img-700"}
+
+   `Compare-Object` lists only the lines that differ between the two files. The `=>` arrow in the **SideIndicator** column means that the line exists only in the second file, `shim-2-github.env`. Both new lines are the settings of the GitHub target:
+
+   | Setting | Meaning |
+   |---|---|
+   | `GITHUB_REPO` | The GitHub repository where the Shim opens and closes issues, `owner/repository`. All teams share this repository. |
+   | `GITHUB_TOKEN_FILE` | The file that holds the GitHub access token the Shim uses to create issues. Like the other secrets, the token is in the `secrets` folder, which Docker mounts as `/run/secrets` in the container. |
+   {: .col1-30}
+
+   No line has a `<=` arrow, so nothing was removed: the queue and Mattermost settings of the first file are still there, and the second file only adds GitHub.
+
+4. In the same tab, start the Shim again with two targets. Two things change: the settings file (now uses `shim-2-github.env`), and the `TARGETS` line (adding `github`):
 
    ```powershell
    cd $env:USERPROFILE\hol
@@ -881,44 +1040,64 @@ The GitHub settings, the repository and the access token file, are in a second s
      -v "${PWD}\secrets:/run/secrets:ro" `
      -e TARGETS=mattermost,github `
      -e SERVER_MONITORS=power `
-     ghcr.io/jullienl/com-event-shim:1.0.6
+     ghcr.io/jullienl/com-event-shim:1.0.7
    ```
 
    The log confirms both targets:
 
-   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-39.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-39.png){: data-lightbox="gallery"}{:class="img-900"}
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-39.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-39.png){: data-lightbox="gallery"}{:class="img-100pct"}
 
 5. Power off your server again from Compute Ops Management (**Actions** > **Power off**).
 
-6. Watch the Shim window. The event is delivered to both targets. Each adapter logs what it sent, and the `delivered to` lines confirm the result:
+   {% include power.html step=3 %}
+
+6. Watch the **Shim** tab. The event is delivered to both targets. Each adapter logs what it sent, and the `delivered to` lines confirm the result. The new `api.github.com` line is the Shim talking to **GitHub Issues**:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-40.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-40.png){: data-lightbox="gallery"}{:class="img-1000"}
   
-7. Open the GitHub issues of the lab repository. In Chrome, open a new tab and click the **GitHub Issues** bookmark in the **HOL** folder of the bookmarks bar:
+7. Open the GitHub issues of the lab repository. In Chrome, open a new tab and click the **GitHub Issues** bookmark in the **HOL** folder of the bookmarks bar. You do not need a GitHub account to read the issues:
 
-   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41.png){: data-lightbox="gallery"}{:class="img-1000"}
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41.png){: data-lightbox="gallery"}{:class="img-800"}
 
-8. You do not need a GitHub account to read the issues. All teams share this repository, so use the serial number of your server, which you can find in COM, to identify your issue `Server <name> is powered OFF`, and open it. 
+   > ⚠️ **Important**
+   >
+   >{: .small-space}
+   >
+   > **This GitHub repository is shared by all 25 teams.** The list shows the issues of every team, so most of the issues you see are not yours. Other teams open, update and close their own issues during the lab, so do not use the list order, the newest issue, or the open/closed state to find yours. Always identify your issue by the serial number of your server.
 
-   > **Important**: **This GitHub repository is shared by all 25 teams.** The list shows the issues of every team, so most of the issues you see are not yours. Other teams open, update and close their own issues during the lab, so do not use the list order, the newest issue, or the open/closed state to find yours. Always identify your issue by the serial number of your server, shown in the **Serial** line of the issue and in its `com:server:<serial>:...` label. To show only your issues, type your serial number in the search box of the issue list.
+   > 🔄 **Refresh the page every time you come back to GitHub**
+   >
+   >{: .small-space}
+   >
+   > GitHub does not update an open page when the Shim creates, updates or closes an issue. Keep this tab open for the rest of the lab, and each time the guide asks you to check GitHub, press **F5** first to see the latest state.
 
-   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-42.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-42.png){: data-lightbox="gallery"}{:class="img-900"}
+8. Show only your issues. The search box of the issue list already contains `is:issue state:open`. Keep this text, click at the end of it, type a space and the serial number of your server, which you can find in COM, then click the search button:
+
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41a.png){: data-lightbox="gallery"}{:class="img-1000"}
+
+9. Open your issue, `Server <name> is powered OFF`. Check that its **Serial** line shows the serial number of your server:
+
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-42.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-42.png){: data-lightbox="gallery"}{:class="img-1000"}
 
    Its label, `com:server:<serial>:power`, is the correlation key. The Shim uses it in the next section to find this issue again and close it.
 
-9. Look at Mattermost. It shows a second `powered OFF` notification. This is a new power off, and the Shim does not remember the first one: stopping the container cleared its de-duplication memory.
+10. Look at Mattermost. It shows a second `powered OFF` notification. This is a new power off, and the Shim does not remember the first one: stopping the container cleared its de-duplication memory.
 
 Now see de-duplication at work, with the same Shim still running:
 
 1. Power your server on and wait for the task to complete.
 
-2. Open your issue in GitHub again. It is still **open**, and no message is posted in Mattermost.
+   {% include power.html step=4 %}
+
+2. Open your issue in GitHub again and press **F5** to refresh the page. It is still **open**, and no message is posted in Mattermost.
 
    The raise webhook only reports a power off. When the server comes back, COM does not send anything, so the Shim cannot know that the problem is over. A recovery needs its own webhook, with a filter for the power on. The Shim then marks it as a `clear` with the same `correlation_key`, so the GitHub adapter finds the issue it opened by its label and closes it. Mattermost posts a `Resolved` message. Without the second webhook, issues open but never close. You create it in the next section.
 
 3. Power your server off again.
 
-4. Watch the Shim window. This time it does not deliver anything:
+   {% include power.html step=5 %}
+
+4. Watch the **Shim** tab. This time it does not deliver anything:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-43.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-43.png){: data-lightbox="gallery"}{:class="img-900"}
 
@@ -939,7 +1118,7 @@ The memory lasts one hour by default, counted from the last time the event was d
 > -e TARGETS=mattermost,github `
 > -e SERVER_MONITORS=power `
 > -e DEDUP_TTL_SECONDS=60 `
-> ghcr.io/jullienl/com-event-shim:1.0.6
+> ghcr.io/jullienl/com-event-shim:1.0.7
 >```
 >{: .no-copy}
 
@@ -947,6 +1126,8 @@ The memory lasts one hour by default, counted from the last time the event was d
 
 
 ## Close the issue with a second webhook
+
+{% include where.html at="COM,Relay,Queue,Shim,Mattermost,GitHub Issues" work="Bruno, Chrome (COM and GitHub), the **Shim** tab, Mattermost" %}
 
 Your server is powered off and its GitHub issue is still open. Create the recovery webhook now, then power the server on to see the issue close:
 
@@ -977,7 +1158,9 @@ Your server is powered off and its GitHub issue is still open. Create the recove
 
 6. Now test the recovery. Your Shim is still running with both targets. In Compute Ops Management, select your server, click **Actions**, and select **Power on**. The power action can take a few minutes to complete in COM.
 
-7. Watch the Shim window. The power on is a different action, `clear`, so it has its own de-duplication key and is delivered to both targets:
+   {% include power.html step=6 %}
+
+7. Watch the **Shim** tab. The power on is a different action, `clear`, so it has its own de-duplication key and is delivered to both targets:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-48.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-48.png){: data-lightbox="gallery"}{:class="img-900"}
 
@@ -985,13 +1168,25 @@ Your server is powered off and its GitHub issue is still open. Create the recove
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-49.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-49.png){: data-lightbox="gallery"}{:class="img-900"}
 
-9. Open your GitHub issue again. It is now **closed**. If you do not see it, refresh the page and select **Closed** in the issues list.
+9. Open your GitHub issue again and press **F5** to refresh the page. It is now **Done** (closed). If you search the issue list, a closed issue no longer matches `state:open`: select **Closed** in the issues list to see it.
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-50.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-50.png){: data-lightbox="gallery"}{:class="img-900"}
 
    The raise and the clear are tied together by the `correlation_key`, so the clear closed exactly the issue that the raise opened.
 
 You now have a complete event-driven loop: an incident opens a ticket and notifies a channel, and the recovery closes the ticket.
+
+**What is in place after Task 2**
+
+```text
+   COM (HPE cloud)          RAISE and CLEAR webhooks                    ◀ CLEAR is new
+     -> Relay (Azure)       checks the secret, queues the event, answers 202
+     -> Queue (Azure)       keeps the event until the Shim confirms it
+     -> Shim (your VM)      normalizes, correlates, de-duplicates        ◀ new
+          -> Mattermost     posts a notification                         ◀ new
+          -> GitHub Issues  opens an issue on raise, closes it on clear  ◀ new
+```
+{: .no-copy}
 
 [↑ Back to Top](#)
 
@@ -1000,6 +1195,40 @@ You now have a complete event-driven loop: an incident opens a ticket and notifi
 <p class="step-meta">(Task 3 of 3) ⏱️ ~35 min</p>
 
 In Task 2 the event was easy to understand, because you powered the server off yourself. A real incident rarely looks like that. This task introduces what the project can add when an event alone is not enough.
+
+<div class="mermaid">
+flowchart LR
+  Bruno["Bruno&lt;br&gt;&lt;small&gt;your VM&lt;/small&gt;"] -- "creates webhook" --> COM["COM&lt;br&gt;&lt;small&gt;HPE cloud&lt;/small&gt;"]
+  COM -- "webhook" --> Relay["Relay&lt;br&gt;&lt;small&gt;Azure&lt;/small&gt;"]
+  Tab["Relay tab&lt;br&gt;&lt;small&gt;your VM&lt;/small&gt;"] -. "simulated event" .-> Relay
+  Relay --> Queue["Queue&lt;br&gt;&lt;small&gt;Azure&lt;/small&gt;"]
+  Queue --> Shim["Shim&lt;br&gt;&lt;small&gt;your VM&lt;/small&gt;"]
+  Shim --> MM["Mattermost&lt;br&gt;&lt;small&gt;lab server&lt;/small&gt;"]
+  Shim --> GH["GitHub Issues&lt;br&gt;&lt;small&gt;github.com&lt;/small&gt;"]
+  Shim -.-> API["COM API&lt;br&gt;&lt;small&gt;HPE cloud&lt;/small&gt;"]
+  Shim -.-> ILO["Simulated iLO&lt;br&gt;&lt;small&gt;lab server&lt;/small&gt;"]
+  Shim -.-> AI["AI Gateway&lt;br&gt;&lt;small&gt;lab server&lt;/small&gt;"]
+  classDef new fill:#03a883,stroke:#03a883,color:#fff
+  classDef inplace stroke:#03a883,stroke-width:2px
+  classDef later fill:transparent,stroke:#8b949e,stroke-width:2px,stroke-dasharray:6 4,color:#8b949e
+  class Tab,API,ILO,AI new
+  class Bruno,COM,Relay,Queue,Shim,MM,GH inplace
+</div>
+
+<p class="diagram-legend"><span class="legend-item"><span class="legend-swatch new"></span>First used in this task</span><span class="legend-item"><span class="legend-swatch inplace"></span>Already in place</span><span class="legend-item"><span class="legend-swatch later"></span>Used in a later task</span></p>
+
+**Components in this task**
+
+| Component | Runs on | What you do with it in this task |
+|---|---|---|
+| **You**, in the **Relay** tab | Your VM | You send simulated COM events to your Relay, playing the role of COM. |
+| **Relay** and **Queue** | Azure | Nothing changes. They receive and keep your simulated events. |
+| **Shim** | Docker on your VM | You restart it in the **Shim** tab with enrichers, and follow its log there. |
+| **Simulated iLO** | Lab server, one per team | The Shim reads its evidence through Redfish. You see these requests in the Shim log. |
+| **AI Gateway** | Lab server, shared | The Shim sends it the evidence and gets the AI report back. You see this request in the Shim log. |
+| **COM API** | HPE cloud | The Shim asks it for your firmware bundle and its HPE Customer Advisories. |
+| **Mattermost** and **GitHub Issues** | Lab server and github.com | You read the notification and the issue, with the AI report. |
+{: .col1-20}
 
 ## From an event to an investigation
 
@@ -1041,7 +1270,7 @@ The Shim does not talk to an AI model itself. It sends the evidence to the **AI 
 
 [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-52b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-52b.png){: data-lightbox="gallery"}{:class="img-900"}
 
-It provides the `com-rca` agent (root cause analysis of a COM incident) and can use a large language model (LLM) from GitHub Copilot, OpenAI, Anthropic, or an on-premises OpenAI-compatible service. In this lab a shared AI Gateway serves all stations.
+It provides the `com-rca` agent ([root cause analysis](#g-rca) of a COM incident) and can use a large language model (LLM) from GitHub Copilot, OpenAI, Anthropic, or an on-premises OpenAI-compatible service. In this lab a shared AI Gateway serves all stations.
 
 The two projects each own one side of the exchange. The AI Gateway owns the agent prompt and the connection to the model. HPE COM Event Integrations owns the contract: the enrichment input that the Shim sends and the output it expects back. Any service that implements this contract can replace the AI Gateway. See the [AI Gateway Operator Guide](https://github.com/jullienl/ai-gateway/blob/main/GUIDE.md) for deployment and provider configuration.
 
@@ -1083,25 +1312,35 @@ The Shim then sends the event and this evidence to the AI Gateway, which asks th
 
 ## Send a baseline incident
 
+{% include where.html path=page.where_path_task3 at="You (Relay tab),Relay,Queue,Shim,Mattermost,GitHub Issues" work="the **Shim** tab to run the Shim, the **Relay** tab to send the event. No enricher yet." %}
+
 First send the incident with no enricher, to see what the pipeline delivers on its own. This baseline is what you compare the next runs with.
 
-1. In the Shim tab, the second tab of the **Windows Terminal** where the Shim logs are scrolling, stop the Shim with **Ctrl**+**C**.
+1. In the **Shim** tab, stop the Shim with **Ctrl**+**C**.
 
 2. See what the third settings file adds to the second one:
 
    ```powershell
-   cd $env:USERPROFILE\hol
    Compare-Object (Get-Content .\shim-2-github.env) (Get-Content .\shim-3-ai.env)
    ```
 
-    | Setting | Meaning |
-    |---|---|
-    | `AI_ANALYZER_URL` | The address of the AI Gateway, a shared service that calls the AI model for you. |
-    | `AI_AGENT` | The agent that analyzes a COM incident (`com-rca`). |
-    | `AI_MIN_SEVERITY` | The lowest severity that is analyzed. With `warning`, informational events are not sent to the AI. |
-    | `AI_TENANT` | Identifies your station to the AI Gateway. |
-    | `ILO_USERNAME`, `ILO_PASSWORD_FILE` | The read-only account the Shim uses to read the evidence from the iLO. The password is in the `secrets` folder. |
-    | `ILO_INSECURE` | Accepts the self-signed certificate of the simulated iLO. Use it in a lab only. |
+   As in Task 2, `Compare-Object` lists only the lines that differ between the two files. 
+   
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-51a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-51a.png){: data-lightbox="gallery"}{:class="img-900"}
+   
+   Every line has the `=>` arrow in the **SideIndicator** column, which means it exists only in the third file, `shim-3-ai.env`. These new lines are the settings of the AI analysis and of the iLO evidence collection:
+
+   | Setting | Meaning |
+   |---|---|
+   | `AI_ANALYZER_URL` | The address of the AI Gateway, a shared service that calls the AI model for you. |
+   | `AI_AGENT` | The agent that analyzes a COM incident (`com-rca`). |
+   | `AI_MIN_SEVERITY` | The lowest severity that is analyzed. With `warning`, informational events are not sent to the AI. |
+   | `AI_TENANT` | Identifies your station to the AI Gateway. |
+   | `ILO_USERNAME`, `ILO_PASSWORD_FILE` | The read-only account the Shim uses to read the evidence from the iLO. The password is in the `secrets` folder. |
+   | `ILO_INSECURE` | Accepts the self-signed certificate of the simulated iLO. Use it in a lab only. |
+   {: .col1-30}
+
+   No line has a `<=` arrow, so nothing was removed: the queue, Mattermost and GitHub settings of the second file are still there. The third file only adds the AI and iLO settings, and they have no effect until you enable an enricher later in this task.
 
 3. Start the Shim again, first with no enricher. This gives you a baseline. Two things change compared with Task 2: the settings file, and the monitored condition:
 
@@ -1111,7 +1350,7 @@ First send the incident with no enricher, to see what the pipeline delivers on i
      -v "${PWD}\secrets:/run/secrets:ro" `
      -e TARGETS=mattermost,github `
      -e SERVER_MONITORS=health `
-     ghcr.io/jullienl/com-event-shim:1.0.6
+     ghcr.io/jullienl/com-event-shim:1.0.7
    ```
 
     | Part of the command | Meaning |
@@ -1125,11 +1364,11 @@ First send the incident with no enricher, to see what the pipeline delivers on i
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-52.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-52.png){: data-lightbox="gallery"}{:class="img-900"}
 
-6. Open the other PowerShell tab and paste the commands into this tab:
+6. Go to the **Relay** tab of the **Windows Terminal** and paste the commands there. The Shim is running in the **Shim** tab, so you send the events from the **Relay** tab:
 
-   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53.png){: data-lightbox="gallery"}{:class="img-600"}
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53.png){: data-lightbox="gallery"}{:class="img-1000"}
 
-7. Create a realistic simulated storage incident using your server's identity and the predefined fault details. Copy and paste the entire block into the same PowerShell tab, then press **Enter**:
+7. Create a realistic simulated storage incident using your server's identity and the predefined fault details. Copy and paste the entire block into the **Relay** tab, then press **Enter**:
 
    ```powershell
    cd $env:USERPROFILE\hol
@@ -1168,9 +1407,13 @@ First send the incident with no enricher, to see what the pipeline delivers on i
    }
    ```
 
-   This simplified payload includes the key fields needed for this exercise. Setting `hardware.health.summary` to `CRITICAL` causes the Shim's health monitor to raise an incident. The hardware fields identify the server, while `hardware.bmc.ip` uses `$BmcAddress` from **Station Info** to point to your team's simulated iLO, from which the Shim collects diagnostic evidence when the `ilo_ai` enricher is enabled.
+   This simplified payload includes the key fields needed for this exercise. 
+   
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53a.png){: data-lightbox="gallery"}{:class="img-1000"}
+   
+   Setting `hardware.health.summary` to `CRITICAL` causes the Shim's health monitor to raise an incident. The `hardware` fields identify the server, while `hardware.bmc.ip` uses `$BmcAddress` from **Station Info** to point to your team's simulated iLO, from which the Shim collects diagnostic evidence when the `ilo_ai` enricher is enabled.
 
-8. Send the simulated incident to your Relay. Copy and paste the whole block then press **Enter**:
+8. Send the simulated incident to your Relay. In the **Relay** tab, copy and paste the whole block then press **Enter**:
 
    ```powershell
    (Invoke-WebRequest -Method Post -Uri $RelayUrl -Headers $Headers -ContentType "application/json" -Body $RaiseJson -UseBasicParsing).StatusCode
@@ -1178,19 +1421,29 @@ First send the incident with no enricher, to see what the pipeline delivers on i
     
    `Invoke-WebRequest` sends the JSON payload in `$RaiseJson` to your Relay URL as an HTTP `POST`, using `$Headers` to include the shared secret and event type. This simulates the webhook request that COM would send. `.StatusCode` displays the HTTP response code.
 
-   The Relay answers `202`: it authenticated the request and put the event on your queue. 
+   The **Relay** answers `202`: it authenticated the request and put the event on your queue. This answer comes from the Relay in Azure, not from the Shim.
 
-   Look at what the event contains. Your server identity and the health `CRITICAL` are there, together with two short storage messages, and `bmc` holds the address of the simulated iLO. The event does not say what exactly is wrong with the storage, why, or what to do. The Shim has to find that in the iLO. It also carries a `firmwareBundleUri`, which nothing uses yet and which you need in the next section.
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53b.png){: data-lightbox="gallery"}{:class="img-1000"}
 
-9. Watch the Shim window. There is no enricher, so the Shim delivers the event straight away, as in Task 2. It does not read the iLO and does not call the AI Gateway.
+9. To look at what the event contains, run:
+
+   ```powershell
+   $RaiseJson
+   ```
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53c.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-53c.png){: data-lightbox="gallery"}{:class="img-1000"}
+
+   Your server identity and the health `CRITICAL` are there, together with two short storage messages, and `bmc` holds the address of the simulated iLO. The event does not say what exactly is wrong with the storage, why, or what to do. The Shim has to find that in the iLO. It also carries a `firmwareBundleUri`, which nothing uses yet and which you need in the next section.
+
+9. Watch the **Shim** tab. There is no enricher, so the Shim delivers the event straight away, as in Task 2. It does not read the iLO and does not call the AI Gateway.
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-50a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-50a.png){: data-lightbox="gallery"}{:class="img-900"}
 
-10. Open Mattermost and the GitHub issue of your server. They show the event as the Shim normalized it: the health `CRITICAL` and the two storage messages that were in the event, and nothing more. This is your baseline. It tells you that something is wrong, but not which component is affected, why, or what to do next.
+10. Open Mattermost and the GitHub issue of your server, and press **F5** in the GitHub tab to see the new issue. Mattermost and GitHub show the event as the Shim normalized it: the health `CRITICAL` and the two storage messages that were in the event, and nothing more. This is your baseline. It tells you that something is wrong, but not which component is affected, why, or what to do next.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-50b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-50b.png){: data-lightbox="gallery"}{:class="img-900"}
 
-11. Close the incident. In the second PowerShell tab, send the healthy version of the event:
+11. Close the incident. In the **Relay** tab, send the healthy version of the event:
 
     ```powershell
     $ClearJson = New-Snapshot @{ summary = "OK"; storage = "OK"; smartStorage = "OK" }
@@ -1204,9 +1457,11 @@ First send the incident with no enricher, to see what the pipeline delivers on i
 
 ## Add AI analysis with iLO evidence
 
+{% include where.html path=page.where_path_task3 at="Shim,Simulated iLO,AI Gateway" work="the **Shim** tab to restart the Shim with `ilo_ai`, the **Relay** tab to send the event" %}
+
 Now restart the Shim with the `ilo_ai` enricher and send the same incident again.
 
-1. In the Shim tab, the second tab of the **Windows Terminal** where the Shim logs are scrolling, stop the Shim with **Ctrl**+**C** and start it again. Only one thing changes, the new `ENRICHERS` line:
+1. In the **Shim** tab, stop the Shim with **Ctrl**+**C** and start it again. Only one thing changes, the new `ENRICHERS` line with `ilo_ai`:
 
    ```powershell
    cd $env:USERPROFILE\hol
@@ -1216,7 +1471,7 @@ Now restart the Shim with the `ilo_ai` enricher and send the same incident again
      -e TARGETS=mattermost,github `
      -e SERVER_MONITORS=health `
      -e ENRICHERS=ilo_ai `
-     ghcr.io/jullienl/com-event-shim:1.0.6
+     ghcr.io/jullienl/com-event-shim:1.0.7
    ```
 
     | Part of the command | Meaning |
@@ -1227,27 +1482,38 @@ Now restart the Shim with the `ilo_ai` enricher and send the same incident again
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-51.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-51.png){: data-lightbox="gallery"}{:class="img-900"}
 
-2. In the second PowerShell tab, send the same incident again:
+2. In the **Relay** tab, send the same incident again:
 
    ```powershell
    (Invoke-WebRequest -Method Post -Uri $RelayUrl -Headers $Headers -ContentType "application/json" -Body $RaiseJson -UseBasicParsing).StatusCode
    ```
 
-3. Watch the Shim window. Before it delivers the event, the Shim now reads the evidence from the iLO and calls the AI Gateway. This can take up to a minute. Look for these lines, where the values will differ:
+3. Watch the **Shim** tab. Before it delivers the event, the Shim now reads the evidence from the iLO and calls the AI Gateway. This can take up to a minute. Look for these lines, where the values will differ:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-54.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-54.png){: data-lightbox="gallery"}{:class="img-900"}
 
+   All these lines are written by the Shim. Use the address in each line to see which component the Shim is talking to:
+
+   | The line contains | The Shim is talking to |
+   |---|---|
+   | `/redfish/v1/...` (`GET`) | Your **Simulated iLO**, at the address `$BmcAddress` of **Station Info**. The Shim reads the evidence. |
+   | `:8000/agent/com-rca` (`POST`) | The **AI Gateway**. The Shim sends the evidence and receives the AI report. |
+   | `enrich.ilo_ai` ... `analysed` | Nobody. The Shim reports that the analysis is done, with the confidence of the agent. |
+   | `:8065/hooks/` | **Mattermost**. The Shim posts the notification with the report. |
+   | `api.github.com` | **GitHub Issues**. The Shim opens the issue with the report. |
+   {: .col1-30}
+
    The `GET` lines are the Shim reading the Redfish evidence from the iLO. The first two highlighted lines are new compared with the baseline run: the POST to `/agent/com-rca` is the Shim sending that evidence to the AI agent, and the `analysed` line gives the confidence the agent reports. The analysis is done once, before delivery, so Mattermost and GitHub receive the same report. If the analysis fails, the Shim logs a warning and still delivers the event without it.
 
-   > **Troubleshooting**: If the report is missing in Mattermost and GitHub, look in the Shim window for a warning from `ilo_ai` or from the AI Gateway. Also check that you restarted the Shim with `-e ENRICHERS=ilo_ai` and sent the incident after the restart. A plain notification means that the analysis did not run.
+   > **Troubleshooting**: If the report is missing in Mattermost and GitHub, look in the **Shim** tab for a warning from `ilo_ai` or from the AI Gateway. Also check that you restarted the Shim with `-e ENRICHERS=ilo_ai` and sent the incident after the restart. A plain notification means that the analysis did not run.
 
 4. Open Mattermost. Compared with the baseline, the notification now carries the analysis of the AI agent in addition to the usual fields: a summary, the evidence it relied on, the likely root cause, a confidence level, and recommended actions.
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-55.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-55.png){: data-lightbox="gallery"}{:class="img-800"}
 
-5. Open the GitHub issues of the lab repository, as you did in Task 2, and find your issue with the serial number of your server. The issue holds the same report. Remember that all teams share this repository: an issue with an AI report is not necessarily yours, so check the serial number before you read it.
+5. Open the GitHub issues of the lab repository, as you did in Task 2, press **F5** to refresh the page, and find your issue with the serial number of your server. The issue holds the same report. Remember that all teams share this repository: an issue with an AI report is not necessarily yours, so check the serial number before you read it.
 
-   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-56.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-56.png){: data-lightbox="gallery"}{:class="img-900"}
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-56.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-56.png){: data-lightbox="gallery"}{:class="img-100pct"}
 
    Read it carefully:
 
@@ -1257,7 +1523,7 @@ Now restart the Shim with the `ilo_ai` enricher and send the same incident again
 
    The report separates what was observed from what is only a hypothesis. It is guidance for an engineer, not a verdict, and you still verify the hardware.
 
-6. Close the incident again. In the second PowerShell tab, send the healthy version of the event:
+6. Close the incident again. In the **Relay** tab, send the healthy version of the event:
 
    ```powershell
    (Invoke-WebRequest -Method Post -Uri $RelayUrl -Headers $Headers -ContentType "application/json" -Body $ClearJson -UseBasicParsing).StatusCode
@@ -1272,18 +1538,19 @@ Now restart the Shim with the `ilo_ai` enricher and send the same incident again
 
 ## Add the HPE Customer Advisories
 
+{% include where.html path=page.where_path_task3 at="Shim,COM API,Simulated iLO,AI Gateway" work="the **Shim** tab to restart the Shim with `hpe_advisories` and `ilo_ai`, the **Relay** tab to send the event" %}
+
 The iLO evidence tells the AI what the hardware reports. HPE Customer Advisories tell it what HPE already knows about the firmware your server runs. The `hpe_advisories` enricher asks COM for the firmware bundle that applies to your server, reads the open and resolved advisories of that bundle, and gives them to the AI agent together with the iLO evidence. When the server belongs to a COM group, it also checks the compliance of the server with the firmware baseline of that group.
 
 > **Note**: Your lab server was never updated through COM and is not in a group, so COM holds no firmware baseline and no compliance data for it, and the lookup would find no bundle. The simulated event therefore carries one in `firmwareBundleUri`: the HPE firmware bundle SPP 2026.03.00.00. A server that was updated through COM provides this field itself, and it is the first place the `hpe_advisories` enricher looks.
 
 This requires access to the COM API, so the Shim uses the personal API client that you created in Task 1.
 
-1. In the Shim tab, the second tab of the **Windows Terminal** where the Shim logs are scrolling, stop the Shim with **Ctrl**+**C**.
+1. In the **Shim** tab, stop the Shim with **Ctrl**+**C**.
 
-2. Give the Shim access to the COM API. In the same Shim tab, paste this block:
+2. Give the Shim access to the COM API. In the same **Shim** tab, paste this block:
 
    ```powershell
-   cd $env:USERPROFILE\hol
    $ClientId     = Read-Host "Paste your Client ID"
    $ClientSecret = Read-Host "Paste your Client Secret"
    [IO.File]::WriteAllText("$($PWD.Path)\secrets\com-client-secret.txt", $ClientSecret.Trim())
@@ -1295,9 +1562,11 @@ This requires access to the COM API, so the Shim uses the personal API client th
    2. At `Paste your Client Secret`, paste your Client Secret and press **Enter**.
    3. The last line of the block is now displayed at the prompt but has not run yet. Press **Enter** one more time to save the Client Secret. The prompt `PS C:\Users\...\hol>` comes back with no message, which means the secret was saved.
 
+   [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-57b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-57b.png){: data-lightbox="gallery"}{:class="img-900"}
+
    The Client Secret goes into a file of the `secrets` folder, like the other secrets of this lab, so it stays out of the container environment. The Client ID is not secret and is passed in the command.
 
-3. Start the Shim again with the second enricher and the COM settings:
+3. Start the Shim again with the second enricher (`hpe_advisories`) and the COM settings:
 
    ```powershell
    cd $env:USERPROFILE\hol
@@ -1311,7 +1580,7 @@ This requires access to the COM API, so the Shim uses the personal API client th
      -e COM_BASE_URL=https://us-west.api.greenlake.hpe.com `
      -e COM_CLIENT_ID=$ClientId `
      -e COM_CLIENT_SECRET_FILE=/run/secrets/com-client-secret.txt `
-     ghcr.io/jullienl/com-event-shim:1.0.6
+     ghcr.io/jullienl/com-event-shim:1.0.7
    ```
 
     | Part of the command | Meaning |
@@ -1327,7 +1596,7 @@ This requires access to the COM API, so the Shim uses the personal API client th
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-58.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-58.png){: data-lightbox="gallery"}{:class="img-900"}
 
-5. In the second PowerShell tab, send the same incident again (RAISE):
+5. In the **Relay** tab, send the same incident again (RAISE):
 
    ```powershell
    (Invoke-WebRequest -Method Post -Uri $RelayUrl -Headers $Headers -ContentType "application/json" -Body $RaiseJson -UseBasicParsing).StatusCode
@@ -1335,13 +1604,13 @@ This requires access to the COM API, so the Shim uses the personal API client th
 
    If you closed that tab, paste the **Server for the AI steps** block from **Station Info** again, then run the block of the previous section again. It prepares the variables and sends the incident, so you can skip this command.
 
-6. Watch the Shim window. The log lines look like the ones of the previous section, and the event takes a little longer because the Shim first asks COM for your firmware bundle and its advisories. If COM cannot be reached or the credentials are wrong, the Shim logs a warning and delivers the event without the advisories, as it does for any enrichment that fails.
+6. Watch the **Shim** tab. The log lines look like the ones of the previous section, and the event takes a little longer because the Shim first asks the **COM API** for your firmware bundle and its advisories. If COM cannot be reached or the credentials are wrong, the Shim logs a warning and delivers the event without the advisories, as it does for any enrichment that fails.
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-59.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-59.png){: data-lightbox="gallery"}{:class="img-900"}
 
-7. Open Mattermost and the GitHub issue. Compared with the previous run, the report now has an **HPE Customer Advisories** section that lists the open and resolved advisories of the firmware bundle that applies to your server. The AI agent only cites an advisory when its title and component match the symptoms in the event and in the iLO evidence. When one matches, the analysis names it and gives its link. An advisory that is listed as resolved is not proof that your server has the fix: the bundle is the baseline that applies to your server, not necessarily the firmware it runs.
+7. Open Mattermost and the GitHub issue, and press **F5** in the GitHub tab. Compared with the previous run, the report now has an **HPE Customer Advisories** section that lists the open and resolved advisories of the firmware bundle that applies to your server. The AI agent only cites an advisory when its title and component match the symptoms in the event and in the iLO evidence. When one matches, the analysis names it and gives its link. An advisory that is listed as resolved is not proof that your server has the fix: the bundle is the baseline that applies to your server, not necessarily the firmware it runs.
 
-   > **Troubleshooting**: If the **HPE Customer Advisories** section is missing, look in the Shim window for a warning from `hpe_advisories`. The usual causes are a Client ID or Client Secret that was pasted incorrectly (run step 2 again) or a Shim that was started without the `COM_*` settings of step 3.
+   > **Troubleshooting**: If the **HPE Customer Advisories** section is missing, look in the **Shim** tab for a warning from `hpe_advisories`. The usual causes are a Client ID or Client Secret that was pasted incorrectly (run step 2 again) or a Shim that was started without the `COM_*` settings of step 3.
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-60.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-60.png){: data-lightbox="gallery"}{:class="img-900"}
 
@@ -1355,15 +1624,30 @@ This requires access to the COM API, so the Shim uses the personal API client th
 
    The delivery targets, the Relay, and the queue did not change. Only the Shim configuration did.
 
-9. Close the incident:
+9. Close the incident. In the **Relay** tab, send the healthy version of the event:
 
    ```powershell
    (Invoke-WebRequest -Method Post -Uri $RelayUrl -Headers $Headers -ContentType "application/json" -Body $ClearJson -UseBasicParsing).StatusCode
    ```
 
-   Mattermost shows a `Resolved` message and the GitHub issue is closed. The advisory lookup and the AI call only happen for a problem, never for a recovery.
+   Mattermost shows a `Resolved` message and the GitHub issue is `Done` (closed). The advisory lookup and the AI call only happen for a problem, never for a recovery.
 
-**This is the end of the lab.** You can stop the Shim with **Ctrl**+**C** in the Shim tab, the second tab of the **Windows Terminal**. Return your login sheet to your proctor, and continue with the summary below.
+**What is in place after Task 3**
+
+```text
+   You, in the Relay tab    send a simulated COM event                    ◀ new
+     -> Relay (Azure)       unchanged
+     -> Queue (Azure)       unchanged
+     -> Shim (your VM)      same pipeline, plus enrichers before delivery  ◀ new
+          -> COM API          hpe_advisories: firmware bundle, advisories  ◀ new
+          -> Simulated iLO    ilo_ai: Redfish evidence                     ◀ new
+          -> AI Gateway       ilo_ai: com-rca agent and LLM, AI report     ◀ new
+          -> Mattermost       event and AI report
+          -> GitHub Issues    event and AI report
+```
+{: .no-copy}
+
+**This is the end of the lab.** You can stop the Shim with **Ctrl**+**C** in the **Shim** tab. Return your login sheet to your proctor, and continue with the summary below.
 
 [↑ Back to Top](#)
 
@@ -1463,30 +1747,30 @@ Even for ServiceNow or OpsRamp, Relay + Shim is useful when the internal endpoin
 
 | Term | Meaning |
 |---|---|
-| **AIOps** | Artificial Intelligence for IT Operations. The use of AI to analyze operational data, such as events, logs and metrics, to detect, investigate and resolve incidents faster. |
-| **AI agent** | A program that uses an LLM with a defined role and instructions to perform a task. In this lab, the `com-rca` agent analyzes a COM incident and writes a report. |
-| **AI Gateway** | A separate open-source service that receives analysis requests from the Shim, calls the LLM, and returns a structured report. |
-| **BMC** | Baseboard Management Controller. The dedicated management processor of a server. On HPE ProLiant servers, the BMC is the iLO. |
-| **ChatOps** | Running operations through a chat tool, such as Slack, Microsoft Teams or Mattermost, where alerts are posted and teams collaborate on them. |
-| **COM** | HPE Compute Ops Management. The HPE GreenLake cloud service that manages HPE servers and sends the webhook events used in this lab. |
-| **Correlation (raise/clear)** | Linking a recovery event to the incident that the problem event opened, so the Shim can close the ticket automatically when the server recovers. The link uses a correlation key, such as `server:<serial>:power`. |
-| **De-duplication** | Recognizing that an event was already processed, so that a repeated event does not create a second message or ticket. |
-| **Enricher** | A stage of the Shim that adds information to an event before delivery, such as iLO evidence, an AI analysis, or HPE Customer Advisories. You select enrichers with the `ENRICHERS` setting. |
-| **HPE Customer Advisory** | A notice published by HPE about a known issue, its affected products and firmware, and the recommended fix. |
-| **iLO** | HPE Integrated Lights-Out. The BMC of HPE ProLiant servers. It exposes the hardware state, logs and settings through the Redfish API. |
-| **ITSM** | IT Service Management. The processes and tools, such as ServiceNow, Jira Service Management or Halo, that teams use to track incidents, problems and changes as tickets. GitHub Issues plays this role in the lab. |
-| **LLM** | Large Language Model. The AI model, such as GPT or Claude, that reads the evidence and writes the analysis. |
-| **Normalization** | Converting events from different sources into one common format, so every target adapter works the same way. |
-| **Queue** | A durable buffer, Azure Service Bus in this lab, that keeps each event until the Shim confirms it processed it. Events that fail too many times move to a dead-letter queue for investigation. |
-| **RCA** | Root Cause Analysis. The investigation that identifies why an incident happened, not only what happened. |
-| **Redfish** | The DMTF standard REST API for server management. The Shim uses it to read evidence from the iLO. |
-| **Relay** | The public HTTPS endpoint of the project, hosted in the cloud. It receives COM webhooks and puts each event on the queue. |
-| **SaaS** | Software as a Service. Software hosted and operated by the provider, such as COM, that you use over the internet. |
-| **Shared secret** | A value known only by COM and the Relay. COM sends it in a header with every event, so the Relay can reject requests that do not come from your webhook. |
-| **Shim** | The component that runs in your network. It pulls events from the queue, then normalizes, de-duplicates, enriches and delivers them to your targets. |
-| **SIEM** | Security Information and Event Management. A platform, such as Splunk or Microsoft Sentinel, that collects and analyzes events and logs to detect security threats and support audits. |
-| **Target adapter** | The part of the Shim that sends an event to one destination, such as Mattermost, GitHub, ServiceNow or Splunk. You select adapters with the `TARGETS` setting. |
-| **Webhook** | An HTTPS request that a service sends automatically when something happens. COM sends a webhook to the Relay each time an event matches your filter. |
+| <span id="g-aiops"></span>**AIOps** | Artificial Intelligence for IT Operations. The use of AI to analyze operational data, such as events, logs and metrics, to detect, investigate and resolve incidents faster. |
+| <span id="g-ai-agent"></span>**AI agent** | A program that uses an LLM with a defined role and instructions to perform a task. In this lab, the `com-rca` agent analyzes a COM incident and writes a report. |
+| <span id="g-ai-gateway"></span>**AI Gateway** | A separate open-source service that receives analysis requests from the Shim, calls the LLM, and returns a structured report. |
+| <span id="g-bmc"></span>**BMC** | Baseboard Management Controller. The dedicated management processor of a server. On HPE ProLiant servers, the BMC is the iLO. |
+| <span id="g-chatops"></span>**ChatOps** | Running operations through a chat tool, such as Slack, Microsoft Teams or Mattermost, where alerts are posted and teams collaborate on them. |
+| <span id="g-com"></span>**COM** | HPE Compute Ops Management. The HPE GreenLake cloud service that manages HPE servers and sends the webhook events used in this lab. |
+| <span id="g-correlation"></span>**Correlation (raise/clear)** | Linking a recovery event to the incident that the problem event opened, so the Shim can close the ticket automatically when the server recovers. The link uses a correlation key, such as `server:<serial>:power`. |
+| <span id="g-de-duplication"></span>**De-duplication** | Recognizing that an event was already processed, so that a repeated event does not create a second message or ticket. |
+| <span id="g-enricher"></span>**Enricher** | A stage of the Shim that adds information to an event before delivery, such as iLO evidence, an AI analysis, or HPE Customer Advisories. You select enrichers with the `ENRICHERS` setting. |
+| <span id="g-hpe-customer-advisory"></span>**HPE Customer Advisory** | A notice published by HPE about a known issue, its affected products and firmware, and the recommended fix. |
+| <span id="g-ilo"></span>**iLO** | HPE Integrated Lights-Out. The BMC of HPE ProLiant servers. It exposes the hardware state, logs and settings through the Redfish API. |
+| <span id="g-itsm"></span>**ITSM** | IT Service Management. The processes and tools, such as ServiceNow, Jira Service Management or Halo, that teams use to track incidents, problems and changes as tickets. GitHub Issues plays this role in the lab. |
+| <span id="g-llm"></span>**LLM** | Large Language Model. The AI model, such as GPT or Claude, that reads the evidence and writes the analysis. |
+| <span id="g-normalization"></span>**Normalization** | Converting events from different sources into one common format, so every target adapter works the same way. |
+| <span id="g-queue"></span>**Queue** | A durable buffer, Azure Service Bus in this lab, that keeps each event until the Shim confirms it processed it. Events that fail too many times move to a dead-letter queue for investigation. |
+| <span id="g-rca"></span>**RCA** | Root Cause Analysis. The investigation that identifies why an incident happened, not only what happened. |
+| <span id="g-redfish"></span>**Redfish** | The DMTF standard REST API for server management. The Shim uses it to read evidence from the iLO. |
+| <span id="g-relay"></span>**Relay** | The public HTTPS endpoint of the project, hosted in the cloud. It receives COM webhooks and puts each event on the queue. |
+| <span id="g-saas"></span>**SaaS** | Software as a Service. Software hosted and operated by the provider, such as COM, that you use over the internet. |
+| <span id="g-shared-secret"></span>**Shared secret** | A value known only by COM and the Relay. COM sends it in a header with every event, so the Relay can reject requests that do not come from your webhook. |
+| <span id="g-shim"></span>**Shim** | The component that runs in your network. It pulls events from the queue, then normalizes, de-duplicates, enriches and delivers them to your targets. |
+| <span id="g-siem"></span>**SIEM** | Security Information and Event Management. A platform, such as Splunk or Microsoft Sentinel, that collects and analyzes events and logs to detect security threats and support audits. |
+| <span id="g-target-adapter"></span>**Target adapter** | The part of the Shim that sends an event to one destination, such as Mattermost, GitHub, ServiceNow or Splunk. You select adapters with the `TARGETS` setting. |
+| <span id="g-webhook"></span>**Webhook** | An HTTPS request that a service sends automatically when something happens. COM sends a webhook to the Relay each time an event matches your filter. |
 {: .col1-20}
 
 [↑ Back to Top](#)
