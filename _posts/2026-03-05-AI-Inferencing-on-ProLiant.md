@@ -416,15 +416,15 @@ Our first set of tasks is to download and install Open WebUI bundled with Ollama
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img50.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img50.png){:class="img-600"}{: data-lightbox="gallery"}
 
-8. Click on the User icon on the top right hand side of the window then select Settings.
+8. Click on the User icon at the bottom left side of the window, then select Settings.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img51.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img51.png){:class="img-600"}{: data-lightbox="gallery"}
 
-9. Click on Admin Settings in the lower left corner.
+9. Scroll down in the left navigation bar and select Models under the AI section.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img52.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img52.png){:class="img-600"}{: data-lightbox="gallery"}
 
-10. Now click on the Models link in the Admin Panel and then click the Manage Models icon.
+10. Now click on the 3 dots in the top right of the window and then click Manage.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img53.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img53.png){:class="img-600"}{: data-lightbox="gallery"}
 
