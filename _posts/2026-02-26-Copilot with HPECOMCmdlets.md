@@ -25,13 +25,15 @@ Welcome to this Hands-On Lab (HOL). For the next two hours you will
 complete a self-paced lab using HPE ProLiant DL-series servers, HPE
 GreenLake Compute Ops Management, and GitHub Copilot AI.
 
+> 💡 New to some of the terms used in this lab? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this guide.
+
 ## Lab Objectives
 
 In this lab, you will use GitHub Copilot and the HPECOMCmdlets
 PowerShell library to build an automation workflow for HPE GreenLake
-Compute Ops Management (COM), even if you have limited PowerShell
-experience. You will practice writing prompts, reviewing generated code,
-and troubleshooting errors while automating workspace setup, server
+Compute Ops Management ([COM](#g-com)), even if you have limited PowerShell
+experience. You will practice writing [prompts](#g-prompt), reviewing generated code,
+and troubleshooting errors while automating [workspace](#g-workspace) setup, server
 onboarding, configuration, and firmware scheduling.
 
 ## Team Assignments
@@ -58,7 +60,7 @@ Each team will have the following physical and virtual infrastructure:
 
 # HPE Compute Ops Management PowerShell Library
 
-The HPE Compute Ops Management PowerShell module provides cmdlets for
+The HPE Compute Ops Management PowerShell [module](#g-module) provides [cmdlets](#g-cmdlet) for
 managing and automating your HPE GreenLake environment. You can interact
 with HPE GreenLake and Compute Ops Management services from the
 PowerShell command line and integrate them into automation workflows.
@@ -91,13 +93,13 @@ and participate in
 
 The library covers the HPE GreenLake platform and every Compute Ops Management instance in your workspace:
 
-- **Authentication and sessions**: Connect with SAML 2.0 or OIDC single sign-on (Okta, Microsoft Entra ID, PingIdentity), passwordless or password-based, or with an HPE Account with or without MFA. One session covers every COM region, and sessions can be saved and restored for multi-workspace automation.
+- **Authentication and sessions**: Connect with SAML 2.0 or OIDC single sign-on (Okta, Microsoft Entra ID, PingIdentity), passwordless or password-based, or with an HPE Account with or without MFA. One session covers every COM [region](#g-region), and sessions can be saved and restored for multi-workspace automation.
 
 - **Workspace, identity and access**: Create and manage workspaces, organizations and tenant workspaces; claim domains and configure SSO connections and authentication policies; invite users and manage user groups, roles, and scope-based access control (SBAC).
 
-- **Services, subscriptions and devices**: Provision Compute Ops Management, manage subscriptions and auto-subscription policies, add devices individually or in bulk from CSV files, set locations and tags, and remove (unclaim) devices.
+- **Services, [subscriptions](#g-subscription) and devices**: Provision Compute Ops Management, manage subscriptions and auto-subscription policies, add devices individually or in bulk from CSV files, set [locations](#g-location) and tags, and remove (unclaim) devices.
 
-- **Server onboarding and configuration**: Connect iLOs to COM directly, through a web proxy, or through a Secure Gateway (with automatic discovery). Create BIOS, storage, OS, firmware and iLO settings, and apply them to server groups.
+- **Server onboarding and configuration**: Connect [iLOs](#g-ilo) to COM directly, through a web proxy, or through a Secure Gateway (with automatic discovery). Create BIOS, storage, OS, firmware and iLO settings, and apply them to [server groups](#g-group).
 
 - **Operations, compliance and insights**: Schedule firmware updates and other jobs, require approval for sensitive operations, check firmware, iLO settings and external storage compliance, collect inventory, health, warranty and logs, and review utilization and sustainability insights.
 
@@ -107,31 +109,40 @@ The library covers the HPE GreenLake platform and every Compute Ops Management i
 
 # Connecting to the Lab
 
-One of the HPE HOL instructors will be happy to assist with getting you
-setup for this lab.
+In this part, you connect to your remote lab desktop through Omnissa Horizon. One of the HPE HOL instructors will be happy to help you if needed.
 
-1.  Open a Chrome or similar HTML5 capable browser and navigate to:
-    <https://labs.compute.cloud.hpe.com/>
+1. Your desktop is already set up for the lab. Three windows are open:
 
-2.  Choose **Omnissa Horizon Web Client**:
+    - **On the left:** the Omnissa Horizon sign-in page.
+    - **On the right:** this lab guide.
+    - **Notepad:** the **HOL-Login** file, with your team's credentials to sign in to Horizon.
 
-    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4.jpg){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4.jpg){:class="img-300"}{: data-lightbox="gallery"}
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image3a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image3a.png){:class="img-100pct"}{: data-lightbox="gallery"}
 
-3.  Login with your provided credentials from the team assignment sheet.
+    If the Horizon sign-in page is not open, go to <https://labs.compute.cloud.hpe.com>.
 
-4.  Click the **GitHub Copilot** icon.
+2. On the Horizon sign-in page on the left, click **Omnissa Horizon Web Client**:
 
-5.  At the warning message "You need to grant microphone and camera
-    permission to use RTAV", click **OK**.
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4.png){:class="img-500"}{: data-lightbox="gallery"}
 
-6.  At the Fullscreen message: "Click OK to grant permission for full
-    screen", you can click **OK** or not, based on your preference and the
-    display setup in front of you, and you can click on **Allow** at the
-    message "labs.compute.cloud.hpe.com wants to manage windows on all
-    your displays".
+3. Sign in with the username and password from the **HOL-Login** file, the Notepad window that is already open on your desktop:
 
-7.  After a few moments, a Horizon-Published Windows desktop will
-    appear.
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4a.png){:class="img-500"}{: data-lightbox="gallery"}
+
+    If you closed the file, open it again from your desktop:
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4b.png){:class="img-700"}{: data-lightbox="gallery"}
+
+4. Click the **GitHub Copilot** tile to open your lab environment:
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4c.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Copilot-With-HPECOMCmdlets/image4c.png){:class="img-800"}{: data-lightbox="gallery"}
+
+5. Horizon may show two browser messages. Answer them as follows:
+
+    - **"You need to grant microphone and camera permission to use RTAV"**: click **OK**.
+    - **"Click OK to grant permission for full screen"**: click **OK** or not, as you prefer. If you then see **"labs.compute.cloud.hpe.com wants to manage windows on all your displays"**, click **Allow**.
+
+6. After a few moments, Horizon opens a remote desktop connected to the lab in Houston. Only the applications you start from this remote desktop can reach the lab, unlike a traditional VPN that connects your whole computer. **Work inside this remote desktop for the entire lab.**
 
 [↑ Back to Top](#)
 
@@ -178,11 +189,11 @@ into GitHub, ensuring your rights to Copilot.
   This area shows how Copilot is set up for your session:
 
   - **Copilot Fusion** is the model selection, and **Standard** is its setting. Keep this default for now (see below).
-  - **Copilot** is the agent that carries out your requests.
+  - **Copilot** is the [agent](#g-agent) that carries out your requests.
   - **Interactive** means Copilot works with you step by step in this chat.
   - **Manual permissions** means Copilot asks for your approval before it runs a command or fetches information. You will see these requests during the lab.
 
-  Copilot relies on an LLM, or Large Language Model, to answer you. An LLM is a
+  Copilot relies on an [LLM](#g-llm), or Large Language Model, to answer you. An LLM is a
 type of artificial intelligence that uses deep learning to understand
 and generate human-like text. LLMs are trained on massive amounts of
 data and can perform tasks such as answering questions, summarizing
@@ -540,7 +551,7 @@ this file, and your script would process each line.
 
   You should see it generated code to import the file into a variable using `Import-Csv`. It may have put the code in the middle of the script, before creating the workspace, but that's OK.
 
-- To connect a server to COM, its iLO needs an activation key, which COM generates for you. The key contains the information the iLO needs to connect to the right place, such as your workspace ID. Ask Copilot to generate one:
+- To connect a server to COM, its iLO needs an [activation key](#g-activation-key), which COM generates for you. The key contains the information the iLO needs to connect to the right place, such as your workspace ID. Ask Copilot to generate one:
 
   ```text
   Generate a COM activation key.
@@ -598,9 +609,9 @@ features that COM provides for server management.
 
 ## Create server settings
 
-Server settings are predefined or custom configuration templates that
+[Server settings](#g-server-settings) are predefined or custom configuration templates that
 define how servers should be configured. They allow administrators to
-apply consistent configurations---such as firmware baselines, BIOS
+apply consistent configurations---such as [firmware baselines](#g-firmware-baseline), BIOS
 settings, workload profiles, or other system parameters---to one or more
 servers at scale.
 
@@ -858,6 +869,29 @@ Congratulations on completing this hands-on lab!
 You used GitHub Copilot and the **HPECOMCmdlets** PowerShell library to build an automation workflow that creates a workspace, configures services, and onboards and manages an HPE ProLiant server through HPE GreenLake Compute Ops Management.
 
 Along the way, you practiced guiding Copilot with prompts, reviewing its generated code, and troubleshooting errors. You can apply the same approach to other server management tasks.
+
+[↑ Back to Top](#)
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-activation-key"></span>**Activation key** | A key generated in COM that an iLO uses to onboard its server: the server is added to the workspace, assigned to COM and given a subscription in one step. |
+| <span id="g-agent"></span>**Agent** | The part of Copilot that carries out your requests: it plans the steps, writes code, and asks your approval before it runs a command or fetches information. |
+| <span id="g-cmdlet"></span>**Cmdlet** | A PowerShell command, named with a verb and a noun such as `Get-HPECOMServer`. HPECOMCmdlets is a module of cmdlets for HPE GreenLake and COM. |
+| <span id="g-com"></span>**COM** | HPE Compute Ops Management. The HPE GreenLake cloud service that manages HPE servers: onboarding, configuration, firmware, health and inventory. |
+| <span id="g-firmware-baseline"></span>**Firmware baseline** | A set of firmware versions, such as an HPE Service Pack for ProLiant (SPP), that COM uses as the target for updates and compliance checks. |
+| <span id="g-group"></span>**Group** | A set of servers in COM that share the same server settings and policies. Adding a server to a group applies its configuration. |
+| <span id="g-ilo"></span>**iLO** | HPE Integrated Lights-Out. The management processor of HPE ProLiant servers. It connects the server to COM and lets you manage it remotely. |
+| <span id="g-llm"></span>**LLM** | Large Language Model. The AI model, such as Claude or GPT, that reads your prompt and generates the answer or the code. |
+| <span id="g-location"></span>**Location** | The physical site of a device, defined in HPE GreenLake. It is used for support cases and shipping, and is required before a server can be onboarded. |
+| <span id="g-module"></span>**Module** | A package of PowerShell commands that you install, for example from the PowerShell Gallery, and load into a session. |
+| <span id="g-prompt"></span>**Prompt** | The instruction you type in the Copilot chat, in plain English, to tell Copilot what to do. |
+| <span id="g-region"></span>**Region** | The geographic area where a COM instance is hosted, such as `us-west` or `eu-central`. Commands that target COM take a region. |
+| <span id="g-server-settings"></span>**Server settings** | Configuration definitions in COM, for BIOS, storage, OS, firmware or iLO, that a group applies to its servers. |
+| <span id="g-subscription"></span>**Subscription** | The license that allows a device to be managed by a service such as COM. It is added to the workspace with a subscription key, then assigned to devices. |
+| <span id="g-workspace"></span>**Workspace** | The HPE GreenLake container for your devices, users, subscriptions and services. An organization can group several workspaces. |
+{: .col1-20}
 
 [↑ Back to Top](#)
 
