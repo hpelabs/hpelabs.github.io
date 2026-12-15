@@ -1,4 +1,4 @@
-﻿---
+---
 layout: post
 title: "HPE ProLiant Security Experience"
 image: /assets/images/HOLs/Proliant-Security/banner.jpg
@@ -20,10 +20,12 @@ Hands on Lab Guide
 HPE ProLiant Gen12 servers are designed with a security‑first approach and deep remote manageability. In this lab, you will:
 
 - Use **Omnissa Horizon** to access the lab environment.
-- Explore **HPE iLO 7** for embedded server management.
-- Onboard servers to **HPE GreenLake / Compute Ops Management (COM)**.
-- Apply security best practices, verify firmware, and manage certificates (ACME).
-- Deploy and use the **COM Secure Gateway**. 
+- Explore **HPE [iLO](#g-ilo) 7** for embedded server management.
+- Onboard servers to **HPE GreenLake / Compute Ops Management ([COM](#g-com))**.
+- Apply security best practices, verify firmware, and manage [certificates](#g-certificate) ([ACME](#g-acme)).
+- Deploy and use the **COM [Secure Gateway](#g-secure-gateway)**.
+
+> 💡 New to some of the terms used in this lab? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this guide.
 
 
 
@@ -62,33 +64,37 @@ manage HPE ProLiant Servers with a strong focus around Security.
 
 In this task, you connect to the remote lab environment through Omnissa Horizon.
 
-1. Your desktop is already set up for the lab: the Omnissa Horizon sign-in page is open on the right, and this lab guide is open on the left.
-    
-      [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image1.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image1.png){: data-lightbox="gallery"}{:class="img-100pct"}
+1. Your desktop is already set up for the lab. Three windows are open:
 
-2. On the Horizon sign-in page, click **Omnissa Horizon Web Client**.
+    - **On the left:** the Omnissa Horizon sign-in page.
+    - **On the right:** this lab guide.
+    - **Notepad:** the **HOL-Login** file, with your team's credentials to sign in to Horizon.
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image1.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image1.png){: data-lightbox="gallery"}{:class="img-100pct"}
+
+2. On the Horizon sign-in page on the left, click **Omnissa Horizon Web Client**:
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image3.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image3.png){: data-lightbox="gallery"}{:class="img-400"}
 
-3. Sign in with the credentials from the **HOL Login** file. 
+3. Sign in with the username and password from the **HOL-Login** file, the Notepad window that is already open on your desktop:
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image4.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image4.png){: data-lightbox="gallery"}{:class="img-400"}
 
-      The file is already open; if you close it, you can reopen it from the VM's desktop.
+      If you closed the file, open it again from your desktop:
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image4a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image4a.png){: data-lightbox="gallery"}{:class="img-700"}
 
-4. Click the **graphic** that represents your lab environment.
+4. Click the **iLO Security Lab** tile to open your lab environment:
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image5.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image5.png){: data-lightbox="gallery"}{:class="img-800"}
 
-      You are now in a VPN-enabled Chrome browser session connected to the remote lab in Houston. Unlike a traditional VPN, only the applications launched from this browser session can reach the lab environment, so **stay within this session for the entire lab**.
+      Horizon opens a remote desktop connected to the lab in Houston. Only the applications you start from this remote desktop can reach the lab, unlike a traditional VPN that connects your whole computer. **Work inside this remote desktop for the entire lab.**
 
-5. On the Horizon desktop, open the **Station-Info.txt** file.
+5. On the remote desktop, open the **Station-Info.txt** file:
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image6a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image6a.png){: data-lightbox="gallery"}{:class="img-600"}
 
-      This file contains all the credentials and values specific to your team. **Keep it open throughout the lab** and copy values from it rather than from this guide.
+      This file contains the credentials and values specific to your team. **Keep it open throughout the lab**, and always copy values from this file, not from this guide, because the values in the guide are examples:
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image6b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image6b.png){: data-lightbox="gallery"}{:class="img-600"}
 
@@ -135,7 +141,7 @@ your desktop.
 
 
 3.  If presented with a message saying, “**Your connection is not
-    private”**, this is the self-signed SSL certificate presented to you
+    private”**, this is the self-signed [SSL](#g-tls) certificate presented to you
     for the HPE iLO7 you are about to use. Click **Advanced**.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image9.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image9.png){: data-lightbox="gallery"}{:class="img-900"}
@@ -236,7 +242,7 @@ This concludes this section of the lab.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image18.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image18.png){: data-lightbox="gallery"}
 
-12. The Directory Groups section is where administrators can enter up to six directory groups using Kerberos authentication and schema-free directory integration.
+12. The Directory Groups section is where administrators can enter up to six directory groups using [Kerberos](#g-kerberos) authentication and schema-free directory integration.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image19.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image19.png){: data-lightbox="gallery"}
 
@@ -255,7 +261,7 @@ This concludes this section of the lab.
 
 <p class="step-meta">(Task 4 of 14) ⏱️ ~5 min</p>
 
-The Firmware Verification feature allows you to run an on-demand scan or
+The [Firmware Verification](#g-firmware-verification) feature allows you to run an on-demand scan or
 implement scheduled scans. To respond to detected issues, you can
 configure HPE iLO7 to:
 
@@ -336,7 +342,7 @@ HPE iLO7 to use within the environment.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image24.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image24.png){: data-lightbox="gallery"}
 
-3.  In the far-right card for the **Web Proxy**, click the **edit**
+3.  In the far-right card for the **[Web Proxy](#g-web-proxy)**, click the **edit**
     (pencil) icon.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image25.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image25.png){: data-lightbox="gallery"}
@@ -401,7 +407,7 @@ Compute Ops Management.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image26c.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image26c.png){: data-lightbox="gallery"}{:class="img-700"}
 
-4.  When prompted for a sign-in method, select **Sign in with SSO**.
+4.  When prompted for a sign-in method, select **Sign in with [SSO](#g-sso)**.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image161.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image161.png){: data-lightbox="gallery"}{:class="img-400"}
 
@@ -415,7 +421,7 @@ Compute Ops Management.
 
 7.  If a promotional message appears, close it.
 
-8.  You are now on the HPE GreenLake homepage, which shows an overview of your workspace. 
+8.  You are now on the HPE GreenLake homepage, which shows an overview of your [workspace](#g-workspace).
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image27.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image27.png){: data-lightbox="gallery"}{:class="img-900"}
 
@@ -434,7 +440,7 @@ meet Industry Security Standards and additional safeguards should be
 configured.
 
 Our HPE GreenLake Cloud Platform supports Multi-Factor Authentication as
-well as SAML/OIDC SSO which, when combined, can go a long way to
+well as [SAML](#g-saml)/[OIDC](#g-oidc) SSO which, when combined, can go a long way to
 ensuring any bad actors do not access your IT Estate, especially through
 HPE Compute Ops Management.
 
@@ -446,7 +452,7 @@ Administrator** role, and your lab account has the **Observer** role.
 
 SAML/OIDC SSO is another option in HPE GreenLake that can further improve security and simplify sign-in.
 
-SAML/OIDC SSO is a form of federated authentication, also called federated identity. In this model, HPE GreenLake acts as the service provider and trusts an external identity provider — such as Microsoft Entra ID, Okta, or Ping Identity — to authenticate the user. This allows your organization’s existing enterprise credentials to be used across systems without HPE GreenLake ever storing the password.
+SAML/OIDC SSO is a form of federated authentication, also called federated identity. In this model, HPE GreenLake acts as the service provider and trusts an external [identity provider](#g-identity-provider) — such as Microsoft Entra ID, Okta, or Ping Identity — to authenticate the user. This allows your organization’s existing enterprise credentials to be used across systems without HPE GreenLake ever storing the password.
 
 SSO is configured in a workspace that has enterprise capabilities enabled.
 
@@ -464,7 +470,7 @@ The main benefits of implementing SAML/OIDC SSO with HPE GreenLake are:
 
 ## Multi-Factor Authentication
 
-Multi-factor authentication (MFA) asks for a second proof of identity in addition to the password, such as a push notification on a mobile device or a one-time code. Even if a password is stolen or guessed, an attacker cannot sign in without the second factor.
+Multi-factor authentication ([MFA](#g-mfa)) asks for a second proof of identity in addition to the password, such as a push notification on a mobile device or a one-time code. Even if a password is stolen or guessed, an attacker cannot sign in without the second factor.
 
 Where MFA is enforced depends on how users sign in:
 
@@ -497,7 +503,7 @@ number (see **Station-Info.txt**).
 The connection between HPE iLO7 and HPE GreenLake is initiated by the
 HPE iLO7 for security purposes. During the onboarding process, an
 HPE-issued client certificate is used by the HPE iLO7 to connect to HPE
-Compute Ops Management. The HPE CA Certificate uses SHA256 with an EC key
+Compute Ops Management. The HPE [CA](#g-ca) Certificate uses SHA256 with an EC key
 size of 384 bits and is transmitted over a Mutual Transport Layer
 Security (mTLS) connection from the HPE iLO7 to HPE GreenLake and
 Compute Ops Management over HTTPS (port 443). In a typical TLS setup,
@@ -511,7 +517,7 @@ requirements, consult the [HPE Compute Ops Management security
 guide](https://www.hpe.com/psnow/doc/a50004539enw). For the list of supported servers, refer to the [HPE Compute Ops Management Getting Started Guide](https://support.hpe.com/hpesc/public/docDisplay?docId=sd00001293en_us&docLocale=en_US&page=GUID-BC7D1D1B-AE36-4F00-A1FB-C1B9E01DF101.html#ariaid-title1)
 
 To initiate the connection from HPE iLO7 to the HPE Compute Ops
-Management, you first need to obtain an Activation Key.
+Management, you first need to obtain an [Activation Key](#g-activation-key).
 
 1. To open HPE Compute Ops Management, click the **Compute Ops Management** link.
 
@@ -813,7 +819,7 @@ monitor and manage security settings proactively.
 
 7.  **Cancel** out of the iLO security status screen.
 
-8.  Return to the HPE iLO7 **Security dashboard** screen. Select the option for **Secure Boot** and toggle on the ability to **Ignore Risk**. This is not a best practice for the "real world", but you are
+8.  Return to the HPE iLO7 **Security dashboard** screen. Select the option for **[Secure Boot](#g-secure-boot)** and toggle on the ability to **Ignore Risk**. This is not a best practice for the "real world", but you are
     demonstrating features in HPE iLO7 and COM.
 
       [![]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image79a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/Proliant-Security/image79a.png){: data-lightbox="gallery"}
@@ -1093,7 +1099,7 @@ using HPE iLO7’s support for obtaining and renewing SSL certificates
 automatically via ACME (Automatic Certificate Management Environment).
 
 This method offers several key benefits over the manual method of using
-a Certificate Signing Request (CSR) and requesting a certificate from a
+a Certificate Signing Request ([CSR](#g-csr)) and requesting a certificate from a
 Certificate Authority (CA). It significantly reduces administrative
 overhead by automating the process of certificate issuance and renewal,
 ensuring that certificates are always up to date without manual
@@ -1558,6 +1564,33 @@ seamlessly with a Secure Gateway, highlighting the ease and security of
 remote management. With HPE ProLiant Compute, HPE empowers IT
 administrators with both the flexibility and security needed to maintain
 full control of their hardware, no matter where it’s located.
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-acme"></span>**ACME** | Automatic Certificate Management Environment. A standard protocol that lets a device such as the iLO request, install and renew its certificate from a CA automatically, without a manual CSR. |
+| <span id="g-activation-key"></span>**Activation key** | A key generated in COM that an iLO uses to onboard its server: the server is added to the workspace, assigned to COM and given a subscription in one step. |
+| <span id="g-ca"></span>**CA** | Certificate Authority. A trusted organization or server that signs certificates, so that clients can trust the identity of the server that presents them. |
+| <span id="g-certificate"></span>**Certificate** | A digital document, signed by a CA, that proves the identity of a server such as the iLO and enables encrypted TLS connections to it. |
+| <span id="g-com"></span>**COM** | HPE Compute Ops Management. The HPE GreenLake cloud service that manages HPE servers: onboarding, configuration, firmware, health and inventory. |
+| <span id="g-csr"></span>**CSR** | Certificate Signing Request. A request, generated by the iLO, that a CA signs to create the iLO's certificate. |
+| <span id="g-firmware-verification"></span>**Firmware verification** | An iLO feature that checks the integrity of the server firmware, on demand or on a schedule, and can repair it from a recovery install set. |
+| <span id="g-identity-provider"></span>**Identity provider** | The service, such as Microsoft Entra ID or Okta, that authenticates users for SSO and tells HPE GreenLake who they are. Also called IdP. |
+| <span id="g-ilo"></span>**iLO** | HPE Integrated Lights-Out. The management processor of HPE ProLiant servers, with its own network connection, to manage and secure the server remotely. |
+| <span id="g-kerberos"></span>**Kerberos** | A network authentication protocol used by Microsoft Active Directory. The iLO can use it to let directory users sign in without typing a password again. |
+| <span id="g-mfa"></span>**MFA** | Multi-factor authentication. A second proof of identity, such as a push notification or a one-time code, in addition to the password. |
+| <span id="g-oidc"></span>**OIDC** | OpenID Connect. A modern SSO standard, based on OAuth 2.0, in which the identity provider sends the user's identity as a signed JSON token. |
+| <span id="g-saml"></span>**SAML** | Security Assertion Markup Language. An SSO standard in which the identity provider sends a signed XML message, an assertion, that confirms who the user is. |
+| <span id="g-secure-boot"></span>**Secure Boot** | A UEFI feature that lets the server start only boot loaders and operating systems that are signed by a trusted key, which blocks boot-level malware. |
+| <span id="g-secure-gateway"></span>**Secure Gateway** | An HPE appliance installed on premises that connects iLOs to COM when they have no direct internet access, and can discover them automatically. |
+| <span id="g-sso"></span>**SSO** | Single sign-on. Users sign in once with their company account, at their identity provider, and get access to HPE GreenLake without a separate password. |
+| <span id="g-tls"></span>**TLS/SSL** | Transport Layer Security, and its older version Secure Sockets Layer. The protocol that encrypts HTTPS connections, using the server's certificate. |
+| <span id="g-web-proxy"></span>**Web proxy** | A server that forwards web traffic for devices that cannot reach the internet directly. The iLO can use one to connect to COM. |
+| <span id="g-workspace"></span>**Workspace** | The HPE GreenLake container for your devices, users, subscriptions and services. An organization can group several workspaces. |
+{: .col1-20}
+
+[↑ Back to Top](#)
 
 # Want more?
 
