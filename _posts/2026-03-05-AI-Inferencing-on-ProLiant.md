@@ -521,11 +521,13 @@ In the following steps of this lab, you will deploy an AI Assistant with RAG cap
     
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img62a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img62.png){:class="img-600"}{: data-lightbox="gallery"}
 
-4. Click on the Workspace icon in the left navigation, then click on Knowledge.
+4. Click Back to leave the settings page and then click Workspace icon in the left navigation.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img63.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img63.png){:class="img-600"}{: data-lightbox="gallery"}
 
-5. Click on the + New Knowledge button.
+    [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img63a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img63.png){:class="img-600"}{: data-lightbox="gallery"}
+
+5. Click on the Knowledge link at the top of the page and then click on the + New Knowledge button.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img64.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img64.png){:class="img-600"}{: data-lightbox="gallery"}
 
@@ -553,7 +555,8 @@ In the following steps of this lab, you will deploy an AI Assistant with RAG cap
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img68.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img68.png){:class="img-400"}{: data-lightbox="gallery"}
 
-10. Now we can begin to create our RAG enabled AI Assistant. Click on the Models link and then click + New Model.
+10. Now we can begin to create our RAG enabled AI Assistant. Click on the Models link and then click + Create.
+
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img69.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img69.png){:class="img-600"}{: data-lightbox="gallery"}
 
 11. Use the information below for the Model Name, Base Model (From), and Description fields.
