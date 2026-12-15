@@ -11,7 +11,10 @@ tags:
 ---
 
 
-Three real world AI inferencing solutions powered by HPE ProLiant Compute.
+Three real world [AI inferencing](#g-ai-inferencing) solutions powered by HPE ProLiant Compute.
+
+> 💡 New to some of the terms used in this lab? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this guide.
+
 
 ## Accessing the Lab Environment
 
@@ -52,7 +55,7 @@ This concludes Accessing the Lab Enviornment. Please proceed to Section 1.
 [↑ Back to Top](#)
 ## Section 1: Vision AI with HPE ProLiant Compute – Facility safety and security
 
-Computer vision analyzes video footage from security cameras to detect and track objects, people, and behaviors for enhanced operations, security, and smart space experiences. It can be used for the following use cases:
+[Computer vision](#g-computer-vision) analyzes video footage from security cameras to detect and track objects, people, and behaviors for enhanced operations, security, and smart space experiences. It can be used for the following use cases:
 
 - Reduced theft and inventory loss
 
@@ -64,7 +67,7 @@ Computer vision analyzes video footage from security cameras to detect and track
 
 - Better insights for data-driven decision-making
 
-In this lab we will be using Vaidio’s Vision AI Platform to experience Computer Vision in a live environment. Vaidio is a certified HPE Gold Partner ISV.
+In this lab we will be using [Vaidio](#g-vaidio)’s Vision AI Platform to experience Computer Vision in a live environment. Vaidio is a certified HPE Gold Partner [ISV](#g-isv).
 
 1. From the Desktop in Linux, click on the Chromium Browser icon link on the left-hand side of your jump server desktop.
 
@@ -177,7 +180,7 @@ For generative AI workloads such as product design, 3D animation, and image or v
 
 Generative AI generates lifelike and dynamic pictures, 3D animations (including character movements,) physics simulations, and environmental effects. You use it to curate new visual content, such as images or videos, that mimic real-world data.
 
-In this lab we will use SwarmUI to experience Generative AI in a live environment.
+In this lab we will use [SwarmUI](#g-swarmui) to experience Generative AI in a live environment, with [text-to-image](#g-text-to-image) generation.
 
 ### Task 1: Some pre-work to prepare our workstation
 
@@ -199,7 +202,7 @@ We are going to do that pre-work first as it will allow the labs to flow more sm
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img26.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img26.png){:class="img-600"}{: data-lightbox="gallery"}
 
-2. Copy and paste the following command into the terminal to initialize the Docker and NVIDIA Container toolkit installation. Lab support files will also be copied to the desktop.
+2. Copy and paste the following command into the terminal to initialize the [Docker](#g-docker) and [NVIDIA Container toolkit](#g-nvidia-container-toolkit) installation. Lab support files will also be copied to the desktop.
 
    ```bash
    sudo /etc/init.d/docker_install.sh
@@ -250,21 +253,21 @@ We have preinstalled and setup SwarmUI for this experience.
 
 What we want to demonstrate in this hands-on experience, is the difference in performance you experience when you use a Generative AI application like SwarmUI.
 
-Your environment has been set up in such a way that your VM has been configured with a portion of the NVIDIA GPU installed in the ESXi host where your VM is running. You don’t have the entire GPU dedicated to your instance; you are sharing it with other students.
+Your environment has been set up in such a way that your VM has been configured with a portion of the NVIDIA [GPU](#g-gpu) installed in the ESXi host where your VM is running. You don’t have the entire GPU dedicated to your instance; you are sharing it with other students.
 
 1. Click the Generate tab at the top of the page. Then navigate to the Models tab in the middle of the page and click the Refresh button.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img34.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img34.png){:class="img-600"}{: data-lightbox="gallery"}
 
-2. The flux-mini model we downloaded for you should be visible. Double-click the model card to load the model.
+2. The flux-mini [model](#g-model) we downloaded for you should be visible. Double-click the model card to load the model.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img35.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img35.png){:class="img-600"}{: data-lightbox="gallery"}
 
-3. Under Core Parameters we need to change Steps to 50 and CFG Scale to 1.
+3. Under Core Parameters we need to change [Steps](#g-steps) to 50 and [CFG Scale](#g-cfg-scale) to 1.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img36.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img36.png){:class="img-400"}{: data-lightbox="gallery"}
 
-4. In the prompt section, copy and paste one of the following prompts and then press the Generate button to start the image generation process.
+4. In the [prompt](#g-prompt) section, copy and paste one of the following prompts and then press the Generate button to start the image generation process.
 
    ```text
    A realistic landscape painting of a cabin in the mountains, wet on wet oil painting, landscape, mountain lake, by Bob Ross.
@@ -352,7 +355,7 @@ This concludes Section 2. Please proceed to the next section.
 [↑ Back to Top](#)
 ## Section 3: Create your own RAG enabled AI Assistant
 
-Natural Language Processing AI with Retrieval-Augmented Generation (RAG) – Modifying responses with your own information.
+Natural Language Processing AI with Retrieval-Augmented Generation ([RAG](#g-rag)) – Modifying responses with your own information.
 
 Develop and deploy end-to-end AI to power natural language processing for:
 
@@ -364,17 +367,17 @@ Develop and deploy end-to-end AI to power natural language processing for:
 
 To drive enterprise implementations of natural language processing such as speech AI, HPE designed the ultra-scalable HPE ProLiant DL380a Gen12 server. Together with NVIDIA H200 NVL GPUs and the full suite of NVIDIA AI Enterprise tools, this is a great AI platform for running large language models used by the financial services and manufacturing sectors as well as customer service across a range of industries.
 
-Retrieval-Augmented Generation (RAG) is the process of optimizing the output of a large language model, so it references an authoritative knowledge base outside of its training data sources before generating a response.
+Retrieval-Augmented Generation (RAG) is the process of optimizing the output of a large language model, so it references an authoritative [knowledge base](#g-knowledge-base) outside of its training data sources before generating a response.
 
-Large Language Models (LLMs) are trained on vast volumes of data and use billions of parameters to generate original output for tasks like answering questions, translating languages, and completing sentences. They are however a snapshot in time.
+Large Language Models ([LLMs](#g-llm)) are trained on vast volumes of data and use [billions of parameters](#g-parameters) to generate original output for tasks like answering questions, translating languages, and completing sentences. They are however a snapshot in time.
 
 RAG extends LLMs to specific domains or an organization's internal knowledge base, all without the need to retrain the model. It is a cost-effective approach to improving LLM output, so it remains relevant, accurate, and useful in various contexts.
 
-In this lab, we will install and use Open WebUI. Open WebUI is an extensible, feature-rich, and user-friendly self-hosted AI platform designed to operate entirely offline. It supports various LLM runners like Ollama, vLLM and OpenAI-compatible APIs, with built-in inference engine for RAG, making it a powerful AI deployment solution.
+In this lab, we will install and use [Open WebUI](#g-open-webui). Open WebUI is an extensible, feature-rich, and user-friendly self-hosted AI platform designed to operate entirely offline. It supports various LLM runners like [Ollama](#g-ollama), vLLM and OpenAI-compatible APIs, with built-in inference engine for RAG, making it a powerful AI deployment solution.
 
 ### Task 1: Installing Open WebUI
 
-Our first set of tasks is to download and install Open WebUI bundled with Ollama for Docker. This installation method uses a single container image that bundles Open WebUI with Ollama, allowing for a streamlined setup via a single command. To get started, follow the steps below.
+Our first set of tasks is to download and install Open WebUI bundled with Ollama for Docker. This installation method uses a single [container](#g-container) image that bundles Open WebUI with Ollama, allowing for a streamlined setup via a single command. To get started, follow the steps below.
 
 1. From a new Terminal session, copy and paste the following docker run command to start the Open WebUI installation script.
 
@@ -496,7 +499,7 @@ Open WebUI allows you to upload your own documents into a knowledge base that th
 
 In the following steps of this lab, you will deploy an AI Assistant with RAG capabilities.
 
-1. First we need to set the way Open WebUI will chunk the data we give it. With RAG, chunking is the process of splitting large documents into smaller, meaningful segments (chunks) so they can be efficiently indexed, retrieved, and used as context for a LLM. Click on the User Icon in the lower left corner of the browser. Then click on Admin Panel.
+1. First we need to set the way Open WebUI will chunk the data we give it. With RAG, [chunking](#g-chunking) is the process of splitting large documents into smaller, meaningful segments (chunks) so they can be efficiently indexed, retrieved, and used as context for a LLM. Click on the User Icon in the lower left corner of the browser. Then click on Admin Panel.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img60.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img60.png){:class="img-600"}{: data-lightbox="gallery"}
 
@@ -713,3 +716,37 @@ The servers used for the last two exercises were 2x ProLiant DL380 Gen12 with 2x
 &nbsp;
 
 This concludes the hands-on lab experience.
+
+&nbsp;
+
+[↑ Back to Top](#)
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-ai-inferencing"></span>**AI inferencing** | Using a trained AI model to produce results from new data, such as detecting objects in a video, generating an image or answering a question. Training builds the model; inferencing uses it. |
+| <span id="g-cfg-scale"></span>**CFG scale** | Classifier-free guidance scale. A text-to-image setting that controls how closely the image follows the prompt. Some models, such as Flux, work best with a low value. |
+| <span id="g-chunking"></span>**Chunking** | In RAG, splitting documents into smaller pieces, called chunks, that can be indexed and retrieved individually as context for the LLM. |
+| <span id="g-computer-vision"></span>**Computer vision** | AI that analyzes images or video to detect and track objects, people and events. Vaidio is a computer vision platform. |
+| <span id="g-container"></span>**Container** | A packaged application with everything it needs to run, started from a container image. Open WebUI runs in a container in this lab. |
+| <span id="g-docker"></span>**Docker** | The software that downloads container images and runs them as containers on the VM. |
+| <span id="g-gpu"></span>**GPU** | Graphics Processing Unit. A processor with thousands of cores that runs AI models much faster than a CPU. The lab servers use NVIDIA L40S GPUs. |
+| <span id="g-isv"></span>**ISV** | Independent Software Vendor. A company, such as Vaidio, that builds software certified to run on HPE platforms. |
+| <span id="g-knowledge-base"></span>**Knowledge base** | A collection of your own documents that a RAG system searches to give the LLM up-to-date, organization-specific information. |
+| <span id="g-llm"></span>**LLM** | Large Language Model. An AI model trained on large amounts of text that generates answers, summaries and translations. Llama and Gemma are examples. |
+| <span id="g-model"></span>**Model** | The trained AI program, stored as a file of learned weights, that an application such as SwarmUI or Open WebUI loads to generate its results. |
+| <span id="g-nvidia-container-toolkit"></span>**NVIDIA Container Toolkit** | NVIDIA software that lets containers use the GPUs of the server. |
+| <span id="g-ollama"></span>**Ollama** | An open-source tool that downloads and runs LLMs locally. Open WebUI uses it to run the models in this lab. |
+| <span id="g-open-webui"></span>**Open WebUI** | A self-hosted web interface for chatting with LLMs, with built-in RAG. It works entirely offline. |
+| <span id="g-parameters"></span>**Parameters** | The numbers, often billions, that a model learns during training. More parameters usually mean a more capable model that needs more GPU memory. |
+| <span id="g-prompt"></span>**Prompt** | The text you give an AI model to tell it what to generate, such as a description of an image or a question. |
+| <span id="g-rag"></span>**RAG** | Retrieval-Augmented Generation. Before answering, the LLM retrieves relevant passages from a knowledge base, so its answer can use information it was not trained on, without retraining. |
+| <span id="g-steps"></span>**Steps** | In text-to-image generation, the number of refinement passes the model makes on the image. More steps usually mean more detail but a longer generation time. |
+| <span id="g-swarmui"></span>**SwarmUI** | An open-source web interface for generating images from text with models such as Flux. |
+| <span id="g-text-to-image"></span>**Text-to-image** | AI that generates a picture from a written description, the prompt. |
+| <span id="g-vaidio"></span>**Vaidio** | A computer vision platform, from an HPE partner, that analyzes camera video to detect objects, people and events. |
+{: .col1-20}
+
+&nbsp;
+
+[↑ Back to Top](#)
