@@ -22,14 +22,16 @@ Welcome to this Hands-On Lab (HOL). For the next two hours you will
 complete a self-paced lab using the HPECOMCmdlets PowerShell library, 
 HPE ProLiant DL-series servers and HPE GreenLake Compute Ops Management.
 
+> 💡 New to some of the terms used in this lab? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this guide.
+
 ## Lab Objectives
 
-In this hands-on lab, you will discover how the HPE Compute Ops Management PowerShell library can transform the way you manage data center infrastructure. By working through real-world scenarios, you will learn how to replace time-consuming manual operations with automated, repeatable workflows—covering the full server lifecycle from initial provisioning and device onboarding to policy enforcement, compliance monitoring, and decommissioning. You will gain practical experience automating critical IT tasks such as workspace configuration, firmware management, and iLO settings enforcement, while also learning how to leverage sustainability and utilization insights to make smarter infrastructure decisions. By the end of this lab, you will have the skills and confidence to design and implement automation workflows that reduce human error, enforce consistent configurations at scale, and accelerate server deployments across your HPE GreenLake environment.
+In this hands-on lab, you will discover how the HPE Compute Ops Management PowerShell library can transform the way you manage data center infrastructure. By working through real-world scenarios, you will learn how to replace time-consuming manual operations with automated, repeatable workflows—covering the full server lifecycle from initial provisioning and device onboarding to policy enforcement, [compliance](#g-compliance) monitoring, and decommissioning. You will gain practical experience automating critical IT tasks such as [workspace](#g-workspace) configuration, firmware management, and [iLO](#g-ilo) settings enforcement, while also learning how to leverage sustainability and utilization insights to make smarter infrastructure decisions. By the end of this lab, you will have the skills and confidence to design and implement automation workflows that reduce human error, enforce consistent configurations at scale, and accelerate server deployments across your HPE GreenLake environment.
 
 ## Team Assignments
 
 This lab has 25 stations. Each station will have its own HPE DL-series
-server to be onboarded into COM. You will be working in a Virtual
+server to be onboarded into [COM](#g-com). You will be working in a Virtual
 Machine using Visual Studio Code with the PowerShell extension.
 
 Your team assignments will be on a separate sheet of paper issued to you
@@ -49,8 +51,8 @@ Each team will have the following physical and virtual infrastructure:
 
 # HPE Compute Ops Management PowerShell Library
 
-This lab introduces the HPE Compute Ops Management PowerShell module, a
-set of cmdlets for managing and automating your HPE GreenLake
+This lab introduces the HPE Compute Ops Management PowerShell [module](#g-module), a
+set of [cmdlets](#g-cmdlet) for managing and automating your HPE GreenLake
 environment. The module enables direct interaction with HPE GreenLake
 and Compute Ops Management services from the PowerShell command line,
 fitting easily into existing automation workflows.
@@ -58,7 +60,7 @@ fitting easily into existing automation workflows.
 Development is ongoing. SaaS cloud applications evolve over time. Therefore, this library
 will be continuously updated to incorporate new features as they are released by HPE.
 
-This module is available in the PowerShell Gallery under the name [HPECOMCmdlets](https://www.powershellgallery.com/packages/HPECOMCmdlets), following the naming convention used by most HPE modules.
+This module is available in the [PowerShell Gallery](#g-powershell-gallery) under the name [HPECOMCmdlets](https://www.powershellgallery.com/packages/HPECOMCmdlets), following the naming convention used by most HPE modules.
 
 [![]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image3.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image3.png){:class="img-800"}{: data-lightbox="gallery"}
 
@@ -84,37 +86,49 @@ and participate in
 
 The library covers the HPE GreenLake platform and every Compute Ops Management instance in your workspace:
 
-- **Authentication and sessions**: Connect with SAML 2.0 or OIDC single sign-on (Okta, Microsoft Entra ID, PingIdentity), passwordless or password-based, or with an HPE Account with or without MFA. One session covers every COM region, and sessions can be saved and restored for multi-workspace automation.
+- **Authentication and sessions**: Connect with SAML 2.0 or OIDC single sign-on (Okta, Microsoft Entra ID, PingIdentity), passwordless or password-based, or with an HPE Account with or without MFA. One session covers every COM [region](#g-region), and sessions can be saved and restored for multi-workspace automation.
 
-- **Workspace, identity and access**: Create and manage workspaces, organizations and tenant workspaces; claim domains and configure SSO connections and authentication policies; invite users and manage user groups, roles, and scope-based access control (SBAC).
+- **Workspace, identity and access**: Create and manage workspaces, organizations and tenant workspaces; claim domains and configure [SSO](#g-sso) connections and authentication policies; invite users and manage user groups, roles, and scope-based access control (SBAC).
 
-- **Services, subscriptions and devices**: Provision Compute Ops Management, manage subscriptions and auto-subscription policies, add devices individually or in bulk from CSV files, set locations and tags, and remove (unclaim) devices.
+- **Services, [subscriptions](#g-subscription) and devices**: Provision Compute Ops Management, manage subscriptions and auto-subscription policies, add devices individually or in bulk from CSV files, set [locations](#g-location) and tags, and remove (unclaim) devices.
 
-- **Server onboarding and configuration**: Connect iLOs to COM directly, through a web proxy, or through a Secure Gateway (with automatic discovery). Create BIOS, storage, OS, firmware and iLO settings, and apply them to server groups.
+- **Server onboarding and configuration**: Connect iLOs to COM directly, through a web proxy, or through a [Secure Gateway](#g-secure-gateway) (with automatic discovery). Create BIOS, storage, OS, firmware and iLO settings, and apply them to [server groups](#g-group).
 
-- **Operations, compliance and insights**: Schedule firmware updates and other jobs, require approval for sensitive operations, check firmware, iLO settings and external storage compliance, collect inventory, health, warranty and logs, and review utilization and sustainability insights.
+- **Operations, compliance and insights**: Schedule firmware updates and other [jobs](#g-job), require approval for sensitive operations, check firmware, iLO settings and external storage compliance, collect inventory, health, warranty and logs, and review utilization and sustainability insights.
 
 - **Notifications, integration and appliances**: Enable email notifications, deliver platform events to external endpoints with webhooks, integrate with ServiceNow, and manage HPE OneView, OVE and Secure Gateway appliances.
 
 # Connecting to the lab environment
 
-To access the Windows virtual machine in our VMware Omnissa Horizon lab environment complete these steps:
+In this part, you connect to your remote lab desktop through Omnissa Horizon.
 
-1. Navigate to <https://labs.compute.cloud.hpe.com>
+1. Your desktop is already set up for the lab. Three windows are open:
 
-2. On the Horizon login screen, click the **Omnissa Horizon Web Client** button.
+    - **On the left:** the Omnissa Horizon sign-in page.
+    - **On the right:** this lab guide.
+    - **Notepad:** the **HOL-Login** file, with your team's credentials to sign in to Horizon.
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image5a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image5a.png){:class="img-100pct"}{: data-lightbox="gallery"}
+
+    If the Horizon sign-in page is not open, go to <https://labs.compute.cloud.hpe.com>.
+
+2. On the Horizon sign-in page on the left, click **Omnissa Horizon Web Client**:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image6.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image6.png){:class="img-500"}{: data-lightbox="gallery"}
 
-3. Login with the Horizon login username and password provided in your login sheet.
+3. Sign in with the username and password from the **HOL-Login** file, the Notepad window that is already open on your desktop:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image7.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image7.png){:class="img-500"}{: data-lightbox="gallery"}
 
-4. Click on the graphic that represents your Lab environment.
+    If you closed the file, open it again from your desktop:
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image7a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image7a.png){:class="img-700"}{: data-lightbox="gallery"}
+
+4. Click the **COM Zero-Touch** tile to open your lab environment:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image8.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-ZeroTouch/image8.png){:class="img-600"}{: data-lightbox="gallery"}
 
-    Since Horizon is presenting a remote desktop session inside of your desktop's browser, it may be helpful to hit **F11** at this time to put the browser in full screen mode.
+    Horizon opens a remote desktop connected to the lab in Houston. Only the applications you start from this remote desktop can reach the lab, unlike a traditional VPN that connects your whole computer. **Work inside this remote desktop for the entire lab.**
 
 ## Preparation of your environment 
 
@@ -550,7 +564,7 @@ This step is essential for automatically creating a ticket with HPE support.
 <p class="step-meta">(Task 5 of 12) ⏱️ ~15 min</p>
 
 You can add devices to a workspace either one at a time or in bulk.
-Another option is to use a COM activation key, which lets you add single
+Another option is to use a COM [activation key](#g-activation-key), which lets you add single
 or multiple compute devices directly to a Compute Ops Management (COM)
 instance. In this lab, you'll be using that specific method.
 
@@ -792,7 +806,7 @@ steps to complete this setup are outlined below:
 
 ## Step 1 - Create server settings
 
-A setting in COM is a collection of parameters that you can apply to one
+A [setting](#g-server-settings) in COM is a collection of parameters that you can apply to one
 or more servers through groups. These settings include parameters such
 as BIOS, internal storage, firmware, OS, etc.
 
@@ -1015,7 +1029,7 @@ The next task is to add your server to the new group. According to the group pol
     > firmware or iLO settings, an automatic process is initiated. This
     > process triggers a group firmware compliance report job and a group
     > iLO settings compliance job to ensure the servers meet the
-    > requirements of the associated firmware baselines and iLO settings.
+    > requirements of the associated [firmware baselines](#g-firmware-baseline) and iLO settings.
 
 4. To review the related server jobs that are presently active, execute the command multiple times:
 
@@ -2215,6 +2229,31 @@ GreenLake platform.
 
 Completing this lab provides you with a practical, end‑to‑end understanding of automated server management, enabling faster deployments, consistent configuration at scale, reduced manual effort, and improved operational reliability. It equips you with skills to
 streamline onboarding, enforce policy‑driven governance, automate compliance, and leverage sustainability and utilization insights for smarter infrastructure decisions.
+
+[↑ Back to Top](#)
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-activation-key"></span>**Activation key** | A key generated in COM that an iLO uses to onboard its server: the server is added to the workspace, assigned to COM and given a subscription in one step. |
+| <span id="g-cmdlet"></span>**Cmdlet** | A PowerShell command, named with a verb and a noun such as `Get-HPECOMServer`. HPECOMCmdlets is a module of cmdlets for HPE GreenLake and COM. |
+| <span id="g-com"></span>**COM** | HPE Compute Ops Management. The HPE GreenLake cloud service that manages HPE servers: onboarding, configuration, firmware, health and inventory. |
+| <span id="g-compliance"></span>**Compliance** | Whether a server matches what its group defines, for firmware, iLO settings or external storage. A non-compliant server has drifted and can be brought back in line. |
+| <span id="g-firmware-baseline"></span>**Firmware baseline** | A set of firmware versions, such as an HPE Service Pack for ProLiant (SPP), that COM uses as the target for updates and compliance checks. |
+| <span id="g-group"></span>**Group** | A set of servers in COM that share the same server settings and policies. Adding a server to a group applies its configuration. |
+| <span id="g-ilo"></span>**iLO** | HPE Integrated Lights-Out. The management processor of HPE ProLiant servers. It connects the server to COM and lets you manage it remotely. |
+| <span id="g-job"></span>**Job** | An operation that COM runs on one or more servers, such as a firmware update or a power action. A job can run now or on a schedule, and can require approval. |
+| <span id="g-location"></span>**Location** | The physical site of a device, defined in HPE GreenLake. It is used for support cases and shipping, and is required before a server can be onboarded. |
+| <span id="g-module"></span>**Module** | A package of PowerShell commands that you install, for example from the PowerShell Gallery, and load into a session. |
+| <span id="g-powershell-gallery"></span>**PowerShell Gallery** | The public online repository of PowerShell modules, where HPECOMCmdlets is published and installed from. |
+| <span id="g-region"></span>**Region** | The geographic area where a COM instance is hosted, such as `us-west` or `eu-central`. Commands that target COM take a region. |
+| <span id="g-secure-gateway"></span>**Secure Gateway** | An HPE appliance installed on premises that connects iLOs to COM when they have no direct internet access, and can discover them automatically. |
+| <span id="g-server-settings"></span>**Server settings** | Configuration definitions in COM, for BIOS, storage, OS, firmware or iLO, that a group applies to its servers. |
+| <span id="g-sso"></span>**SSO** | Single sign-on. One sign-in, such as your HPE GreenLake account, gives access to other services. COM uses it to open the iLO of a server without a separate iLO login. |
+| <span id="g-subscription"></span>**Subscription** | The license that allows a device to be managed by a service such as COM. It is added to the workspace with a subscription key, then assigned to devices. |
+| <span id="g-workspace"></span>**Workspace** | The HPE GreenLake container for your devices, users, subscriptions and services. An organization can group several workspaces. |
+{: .col1-20}
 
 [↑ Back to Top](#)
 
