@@ -165,23 +165,35 @@ You open two tabs in the **Windows Terminal** during the lab, and you give each 
 
 ## Connecting to the lab environment
 
-To access the Windows virtual machine in our VMware Omnissa Horizon lab environment complete these steps:
+In this part, you connect to your remote lab desktop through Omnissa Horizon.
 
-1. Navigate to <https://labs.compute.cloud.hpe.com>
+1. Your desktop is already set up for the lab. Three windows are open:
 
-2. On the Horizon login screen, click the **Omnissa Horizon Web Client** button.
+    - **On the left:** the Omnissa Horizon sign-in page.
+    - **On the right:** this lab guide.
+    - **Notepad:** the **HOL-Login** file, with your team's credentials to sign in to Horizon.
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0a0.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0a0.png){: data-lightbox="gallery"}{:class="img-100pct"}
+
+    If the Horizon sign-in page is not open, go to <https://labs.compute.cloud.hpe.com>.
+
+2. On the Horizon sign-in page on the left, click **Omnissa Horizon Web Client**:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0a.png){: data-lightbox="gallery"}{:class="img-600"}
 
-3. Login with the Horizon login username and password provided in your login sheet.
+3. Sign in with the username and password from the **HOL-Login** file, the Notepad window that is already open on your desktop:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0b.png){: data-lightbox="gallery"}{:class="img-400"}
 
-4. Click on the graphic that represents your Lab environment.
+    If you closed the file, open it again from your desktop:
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0b1.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0b1.png){: data-lightbox="gallery"}{:class="img-700"}
+
+4. Click the **COM Events Lab** tile to open your lab environment:
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0c.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-0c.png){: data-lightbox="gallery"}{:class="img-700"}
 
-    Since Horizon is presenting a remote desktop session inside of your desktop's browser, it may be helpful to hit **F11** at this time to put the browser in full screen mode.
+    Horizon opens a remote desktop connected to the lab in Houston. Only the applications you start from this remote desktop can reach the lab, unlike a traditional VPN that connects your whole computer. **Work inside this remote desktop for the entire lab.**
 
 [↑ Back to Top](#)
 
