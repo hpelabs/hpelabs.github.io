@@ -455,6 +455,14 @@ Our first set of tasks is to download and install Open WebUI bundled with Ollama
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img56.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img56.png){:class="img-600"}{: data-lightbox="gallery"}
 
+14. Now click on Model Defaults and then Model Parameters to expand the options. 
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img56a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img56.png){:class="img-600"}{: data-lightbox="gallery"}
+
+15. Click on Function Calling 3x times to change it from Default to Legacy. Once set, click the Save button.  
+
+    [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img56b.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img56.png){:class="img-600"}{: data-lightbox="gallery"}
+
 &nbsp;
 
 This concludes Task 1. Please proceed to the next task.
@@ -464,9 +472,9 @@ This concludes Task 1. Please proceed to the next task.
 [↑ Back to Top](#)
 ### Task 2: Using Open WebUI
 
-1. Now that you have downloaded a model, click on the New Chat icon in the left navigation.
+1. Now that you have downloaded a model, click on the Back button in the left navigation.
 
-    [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img57.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img57.png){:class="img-600"}{: data-lightbox="gallery"}
+    [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img56c.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img57.png){:class="img-600"}{: data-lightbox="gallery"}
 
 2. In the text box that says, “How can I help you today?”, copy and paste the following question and press Enter.
 
@@ -499,17 +507,19 @@ Open WebUI allows you to upload your own documents into a knowledge base that th
 
 In the following steps of this lab, you will deploy an AI Assistant with RAG capabilities.
 
-1. First we need to set the way Open WebUI will chunk the data we give it. With RAG, [chunking](#g-chunking) is the process of splitting large documents into smaller, meaningful segments (chunks) so they can be efficiently indexed, retrieved, and used as context for a LLM. Click on the User Icon in the lower left corner of the browser. Then click on Admin Panel.
+1. First we need to set the way Open WebUI will chunk the data we give it. With RAG, [chunking](#g-chunking) is the process of splitting large documents into smaller, meaningful segments (chunks) so they can be efficiently indexed, retrieved, and used as context for a LLM. Click on the User Icon in the lower left corner of the browser. Then click on Settings.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img60.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img60.png){:class="img-600"}{: data-lightbox="gallery"}
 
-2. Click on the Settings link and then click on Documents.
+2. Scroll down the left navigation bar and click the Documents link.
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img61.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img61.png){:class="img-600"}{: data-lightbox="gallery"}
 
-3. Change the Chunk Size to 256. Then click on Save.
+3. Change the Chunk Size to 256. Then click on Save. Click Save again on the popup. 
 
     [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img62.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img62.png){:class="img-600"}{: data-lightbox="gallery"}
+    
+    [![]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img62a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/AI-Inferencing/img62.png){:class="img-600"}{: data-lightbox="gallery"}
 
 4. Click on the Workspace icon in the left navigation, then click on Knowledge.
 
