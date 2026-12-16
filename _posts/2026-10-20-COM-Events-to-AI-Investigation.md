@@ -113,7 +113,7 @@ See [Choose a deployment model](#choose-a-deployment-model) at the end of this g
 | Task 2 | The Relay, the queue, the Shim, the Mattermost and GitHub adapters, de-duplication, and raise/clear correlation. |
 | Task 3 | The `ilo_ai` and `hpe_advisories` enrichers, and the AI Gateway. |
 
-The lab uses only the COM path of the Relay, `/com/webhook`. The GreenLake path, `/glp/webhook`, is not used.
+The lab uses only the COM path of the Relay, `/com/webhook` (the GreenLake path `/glp/webhook` is not used).
 
 > **Note**: This project is not an officially supported HPE product. As with the HPECOMCmdlets and HPE OneView PowerShell libraries, anyone, including customers, can [open an issue on GitHub](https://github.com/jullienl/HPE-COM-Event-Integrations/issues), and it will be investigated and addressed, usually within a few days.
 
@@ -384,13 +384,7 @@ HPE GreenLake is the cloud platform that hosts COM. Each station has its own wor
     to the right of the HPE GreenLake logo. Do not launch COM
     yet:
 
-    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-4.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-4.png){: data-lightbox="gallery"}{:class="img-900"}
-
-    > **Note**: If your workspace name is not visible and the global navigation menu (≡) is missing to the left of the HPE GreenLake logo, right-click the GreenLake tab, select **New tab to the right**, and click the **HPE GreenLake** bookmark again. You stay signed in, and the (≡) menu and workspace name appear.
-    >
-    >{: .small-space}
-    >
-    >    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-4a.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-4a.png){: data-lightbox="gallery"}{:class="img-500"}
+    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-4.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-4.png){: data-lightbox="gallery"}{:class="img-100pct"}
 
 
 [↑ Back to Top](#)
@@ -1067,7 +1061,7 @@ The GitHub settings, the repository and the access token file, are in a second s
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-40.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-40.png){: data-lightbox="gallery"}{:class="img-1000"}
   
-7. Open the GitHub issues of the lab repository. In Chrome, open a new tab and click the **GitHub Issues** bookmark in the **HOL** folder of the bookmarks bar. You do not need a GitHub account to read the issues:
+7. Open the GitHub issues of the lab repository, the second target you just added to the Shim with `GITHUB_REPO`: In Chrome, open a new tab and click the **GitHub Issues** bookmark in the **HOL** folder of the bookmarks bar. You do not need a GitHub account to read the issues:
 
    [![]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41.png){: .bordered-image-thin}]( {{ site.baseurl }}/assets/images/HOLs/COM-Events/image-41.png){: data-lightbox="gallery"}{:class="img-800"}
 
@@ -1097,7 +1091,7 @@ The GitHub settings, the repository and the access token file, are in a second s
 
 Now see de-duplication at work, with the same Shim still running:
 
-1. Power your server on and wait for the task to complete.
+1. Power your server back on and wait for the task to complete.
 
    {% include power.html step=4 %}
 
